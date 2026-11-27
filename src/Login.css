@@ -1,0 +1,151 @@
+
+.login-page {
+  min-height: 100vh;
+  background: #F8F4EB;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 35px 20px;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 460px;
+  position: relative;
+  padding: 35px 42px;
+  background: #FBF8F1;
+  border: 1px solid #E6D9C7;
+}
+
+.back-link {
+  color: #92756A;
+  text-decoration: none;
+  font-size: 12px;
+}
+
+.login-brand {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 34px;
+  letter-spacing: 5px;
+  color: #812F42;
+  margin-top: 35px;
+}
+
+.login-subtitle {
+  color: #B18A53;
+  font-size: 10px;
+  letter-spacing: 2px;
+  margin-top: 5px;
+}
+
+.login-divider {
+  width: 100%;
+  height: 1px;
+  background: #E5D6BF;
+  margin: 25px 0;
+}
+
+.login-card h1 {
+  font-family: 'Cormorant Garamond', serif;
+  color: #812F42;
+  font-size: 36px;
+  line-height: 1.1;
+  font-weight: 500;
+}
+
+.login-description {
+  color: #806D61;
+  font-size: 12px;
+  line-height: 1.8;
+  margin: 15px 0 25px;
+}
+
+.login-card form {
+  display: flex;
+  flex-direction: column;
+}
+
+.login-card label {
+  color: #806D61;
+  font-size: 11px;
+  margin-bottom: 8px;
+}
+
+.login-card input {
+  width: 100%;
+  border: 1px solid #D8C7B5;
+  background: #FFFFFF;
+  color: #542D35 !important;
+  -webkit-text-fill-color: #542D35;
+  padding: 13px;
+  margin-bottom: 20px;
+  border-radius: 5px;
+  outline: none;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  caret-color: #812F42;
+}
+
+.login-card input::placeholder {
+  color: #A18B80;
+  -webkit-text-fill-color: #A18B80;
+  opacity: 1;
+}
+
+.login-card input:focus {
+  border-color: #B18A53;
+}
+
+.login-message {
+  font-size: 11px;
+  color: #812F42;
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+
+.login-button {
+  background: #812F42;
+  color: #FFF9F0;
+  border: none;
+  border-radius: 7px;
+  padding: 14px;
+  cursor: pointer;
+  font-size: 12px;
+  margin-top: 8px;
+}
+
+.login-button:hover {
+  background: #642333;
+}
+
+.signup-text {
+  text-align: center;
+  font-size: 11px;
+  color: #806D61;
+  margin-top: 24px;
+}
+
+.signup-text a {
+  color: #812F42;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.login-footer {
+  text-align: center;
+  font-size: 8px;
+  letter-spacing: 1.5px;
+  color: #B18A53;
+  margin-top: 35px;
+}
+
+@media (max-width: 480px) {
+  .login-card {
+    padding: 28px 22px;
+  }
+
+  .login-card h1 {
+    font-size: 32px;
+  }
+}

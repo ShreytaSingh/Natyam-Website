@@ -1,0 +1,297 @@
+
+.practice-page {
+  min-height: 100vh;
+  background: #F8F4EB;
+  color: #542D35;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.practice-header {
+  min-height: 76px;
+  padding: 0 7%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #FBF8F1;
+  border-bottom: 1px solid #E8DDCE;
+}
+
+.practice-logo {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 27px;
+  letter-spacing: 4px;
+  color: #812F42;
+}
+
+.practice-nav {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.practice-nav button {
+  border: none;
+  background: transparent;
+  color: #806D61;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 10px 0;
+}
+
+.practice-nav button.active {
+  color: #812F42;
+  border-bottom: 2px solid #B18A53;
+}
+
+.practice-main {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 55px 25px 40px;
+  text-align: center;
+}
+
+.practice-eyebrow {
+  color: #B18A53;
+  font-size: 10px;
+  letter-spacing: 2px;
+  font-weight: 600;
+}
+
+.practice-main > h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 43px;
+  font-weight: 500;
+  color: #812F42;
+  margin: 12px 0;
+}
+
+.practice-intro {
+  color: #806D61;
+  font-size: 13px;
+  margin-bottom: 35px;
+}
+
+.practice-card {
+  max-width: 650px;
+  margin: 0 auto;
+  padding: 35px 42px;
+  background: #FBF8F1;
+  border: 1px solid #E6D9C7;
+  border-radius: 8px;
+  text-align: left;
+}
+
+.practice-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 25px;
+  border-bottom: 1px solid #E5D6BF;
+}
+
+.practice-card-top h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 32px;
+  font-weight: 500;
+  color: #812F42;
+  margin: 8px 0 3px;
+}
+
+.practice-variation {
+  color: #806D61;
+  font-size: 12px;
+}
+
+.practice-symbol {
+  width: 65px;
+  height: 65px;
+  border-radius: 50%;
+  background: #F2E9DA;
+  color: #812F42;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 30px;
+}
+
+.practice-settings {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 25px;
+  padding: 28px 0;
+}
+
+.setting-box {
+  padding: 20px;
+  background: #F8F4EB;
+  border: 1px solid #E9DDCD;
+  border-radius: 6px;
+}
+
+.setting-box label {
+  color: #B18A53;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  font-weight: 600;
+}
+
+.setting-box h3 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 30px;
+  font-weight: 500;
+  color: #812F42;
+  margin: 12px 0;
+}
+
+.setting-box h3 span {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  color: #806D61;
+}
+
+/* Fixed tempo choices */
+.tempo-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 15px;
+}
+
+.tempo-option {
+  flex: 1;
+  min-width: 42px;
+  padding: 9px 5px;
+  border: 1px solid #D8C7B5;
+  border-radius: 5px;
+  background: #FBF8F1;
+  color: #806D61;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.tempo-option.selected {
+  background: #812F42;
+  border-color: #812F42;
+  color: #FFF9F0;
+}
+
+.setting-box input[type="range"] {
+  width: 100%;
+  accent-color: #812F42;
+  cursor: pointer;
+}
+
+.range-labels {
+  display: flex;
+  justify-content: space-between;
+  color: #927D70;
+  font-size: 10px;
+  margin-top: 8px;
+}
+
+.practice-progress {
+  text-align: center;
+  padding: 25px 0;
+  border-top: 1px solid #E5D6BF;
+}
+
+.practice-progress .practice-eyebrow {
+  margin-bottom: 20px;
+}
+
+.progress-circle {
+  width: 125px;
+  height: 125px;
+  margin: 0 auto;
+  border: 5px solid #E8D9C4;
+  border-right-color: #812F42;
+  border-bottom-color: #B18A53;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.progress-circle strong {
+  display: block;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 38px;
+  font-weight: 500;
+  color: #812F42;
+  text-align: center;
+}
+
+.progress-circle span {
+  display: block;
+  color: #806D61;
+  font-size: 11px;
+  text-align: center;
+}
+
+.progress-caption {
+  color: #806D61;
+  font-size: 12px;
+  margin-top: 15px;
+}
+
+.practice-action {
+  width: 100%;
+  background: #812F42;
+  color: #FFF9F0;
+  border: none;
+  border-radius: 6px;
+  padding: 15px;
+  margin-top: 10px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.practice-action:hover {
+  background: #642333;
+}
+
+.back-to-library {
+  margin-top: 25px;
+  border: none;
+  background: transparent;
+  color: #812F42;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+@media (max-width: 650px) {
+  .practice-header {
+    padding: 18px 5%;
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .practice-nav {
+    gap: 15px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .practice-main {
+    padding: 40px 16px;
+  }
+
+  .practice-main > h1 {
+    font-size: 35px;
+  }
+
+  .practice-card {
+    padding: 25px 18px;
+  }
+
+  .practice-settings {
+    grid-template-columns: 1fr;
+  }
+}

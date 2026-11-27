@@ -1,0 +1,301 @@
+
+.dashboard-page {
+  min-height: 100vh;
+  background: #F8F4EB;
+  color: #624C46;
+}
+
+.dashboard-header {
+  min-height: 78px;
+  padding: 0 7%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #E7DCCB;
+  background: #FBF8F1;
+}
+
+.dashboard-logo {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 28px;
+  letter-spacing: 4px;
+  color: #812F42;
+}
+
+.dashboard-nav {
+  display: flex;
+  gap: 30px;
+}
+
+.dashboard-nav button {
+  border: none;
+  background: transparent;
+  color: #806D61;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 12px 0;
+}
+
+.dashboard-nav button.active {
+  color: #812F42;
+  border-bottom: 2px solid #B18A53;
+}
+
+.user-avatar {
+  height: 42px;
+  width: 42px;
+  border-radius: 50%;
+  background: #D8B98D;
+  color: white;
+  display: grid;
+  place-items: center;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 17px;
+}
+
+.dashboard-main {
+  max-width: 1120px;
+  width: 86%;
+  margin: 55px auto 0;
+}
+
+.dashboard-greeting {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  margin-bottom: 32px;
+}
+
+.eyebrow {
+  color: #B18A53;
+  font-size: 9px;
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+}
+
+.dashboard-greeting h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 42px;
+  font-weight: 500;
+  color: #812F42;
+}
+
+.greeting-description {
+  color: #927D70;
+  font-size: 13px;
+  margin-top: 8px;
+}
+
+.welcome-date {
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: #B18A53;
+}
+
+.continue-card {
+  background: #812F42;
+  color: #FFF9F0;
+  padding: 38px 45px;
+  border-radius: 13px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.light {
+  color: #E5C99D;
+}
+
+.continue-card h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 34px;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+.continue-card p:not(.eyebrow) {
+  font-size: 12px;
+  color: #F1DCD0;
+}
+
+.practice-details {
+  display: flex;
+  gap: 22px;
+  margin: 18px 0 23px;
+  font-size: 11px;
+  color: #F1DCD0;
+}
+
+.light-button {
+  padding: 12px 20px;
+  background: #F8F4EB;
+  color: #812F42;
+  border: none;
+  border-radius: 6px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.dance-symbol {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 125px;
+  color: #D9B88D;
+  opacity: 0.75;
+  padding-right: 45px;
+}
+
+.section-heading {
+  margin: 48px 0 22px;
+}
+
+.section-heading h2,
+.progress-section h2 {
+  font-family: 'Cormorant Garamond', serif;
+  color: #812F42;
+  font-size: 30px;
+  font-weight: 500;
+}
+
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.feature-card {
+  background: #FBF8F1;
+  border: 1px solid #E8DCCB;
+  border-radius: 11px;
+  padding: 25px;
+}
+
+.feature-icon {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #F0E5D7;
+  color: #812F42;
+  font-size: 22px;
+  margin-bottom: 22px;
+}
+
+.feature-card h3 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 23px;
+  font-weight: 500;
+  color: #812F42;
+  margin-bottom: 9px;
+}
+
+.feature-card > p:not(.eyebrow) {
+  color: #927D70;
+  font-size: 12px;
+  line-height: 1.8;
+  min-height: 44px;
+}
+
+.feature-card button {
+  border: none;
+  background: transparent;
+  color: #812F42;
+  font-size: 11px;
+  font-weight: 600;
+  margin-top: 20px;
+  cursor: pointer;
+}
+
+.progress-section {
+  margin-top: 50px;
+  padding: 30px;
+  border: 1px solid #E8DCCB;
+  border-radius: 11px;
+  background: #F3EBDD;
+}
+
+.progress-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+  margin-top: 22px;
+}
+
+.stat-card {
+  padding: 18px;
+  background: #FBF8F1;
+  border-radius: 8px;
+}
+
+.stat-card span {
+  color: #B18A53;
+  font-size: 19px;
+}
+
+.stat-card h3 {
+  color: #812F42;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 25px;
+  margin-top: 7px;
+}
+
+.stat-card p {
+  color: #927D70;
+  font-size: 11px;
+  margin-top: 3px;
+}
+
+.dashboard-footer {
+  padding: 45px 0 25px;
+  text-align: center;
+  color: #B18A53;
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+
+@media (max-width: 750px) {
+  .dashboard-header {
+    padding: 15px 5%;
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+
+  .dashboard-nav {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+    overflow-x: auto;
+  }
+
+  .dashboard-main {
+    width: 90%;
+    margin-top: 35px;
+  }
+
+  .dashboard-greeting {
+    display: block;
+  }
+
+  .welcome-date {
+    margin-top: 18px;
+  }
+
+  .feature-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .progress-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .continue-card {
+    padding: 28px;
+  }
+
+  .dance-symbol {
+    display: none;
+  }
+}

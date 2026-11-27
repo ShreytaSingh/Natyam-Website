@@ -1,0 +1,129 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@400;500&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #F8F4EB;
+}
+
+.welcome-page {
+  min-height: 100vh;
+  width: 100%;
+  background: #F8F4EB;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 30px;
+}
+
+.welcome-content {
+  width: 100%;
+  max-width: 650px;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+}
+
+.brand-mark {
+  width: 54px;
+  height: 54px;
+  border: 1px solid #B18A53;
+  border-radius: 50%;
+  color: #812F42;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 30px;
+  margin-bottom: 25px;
+}
+
+.welcome-content h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(52px, 8vw, 76px);
+  font-weight: 500;
+  letter-spacing: 9px;
+  color: #812F42;
+}
+
+.tagline {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  letter-spacing: 3px;
+  color: #B18A53;
+  margin-top: 12px;
+}
+
+.divider {
+  width: 250px;
+  height: 1px;
+  background: #DCC9A9;
+  margin: 35px 0;
+  position: relative;
+}
+
+.divider span {
+  position: absolute;
+  background: #F8F4EB;
+  color: #B18A53;
+  padding: 0 12px;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.description {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 21px;
+  line-height: 1.7;
+  color: #806D61;
+}
+
+.begin-button {
+  background: #812F42;
+  color: #FFF9F0;
+  border: none;
+  border-radius: 8px;
+  padding: 15px 32px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  margin-top: 65px;
+  cursor: pointer;
+  transition: background 0.3s, transform 0.3s;
+}
+
+.begin-button:hover {
+  background: #642333;
+  transform: translateY(-2px);
+}
+
+.begin-button span {
+  margin-left: 12px;
+}
+
+.footer-note {
+  margin-top: 65px;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: #B18A53;
+}
+
+@media (max-width: 600px) {
+  .welcome-content h1 {
+    letter-spacing: 6px;
+  }
+
+  .description {
+    font-size: 18px;
+  }
+
+  .footer-note {
+    margin-top: 50px;
+  }
+}
