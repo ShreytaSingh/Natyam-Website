@@ -1,0 +1,108 @@
+/* Toasts ------------------------------------------------------------------ */
+.toasts {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  display: grid;
+  gap: 8px;
+  z-index: 1000;
+  pointer-events: none;
+}
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px;
+  border-radius: 999px;
+  background: var(--sanctum);
+  color: #fff3d6;
+  font-weight: 500;
+  font-size: 0.95rem;
+  box-shadow: var(--shadow-pop);
+  animation: toast-in 0.45s var(--ease);
+}
+.toast svg {
+  width: 18px;
+  height: 18px;
+  color: var(--zari-light);
+}
+.toast-error {
+  background: var(--danger);
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+}
+@media (max-width: 720px) {
+  .toasts {
+    bottom: 92px;
+  }
+}
+
+/* Modal ------------------------------------------------------------------- */
+.modal {
+  width: min(560px, calc(100% - 32px));
+  max-height: calc(100svh - 48px);
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-panel);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-pop);
+  overflow: auto;
+}
+.modal-wide {
+  width: min(880px, calc(100% - 32px));
+}
+.modal[open] {
+  animation: modal-in 0.45s var(--ease);
+}
+.modal::backdrop {
+  background: rgba(27, 9, 13, 0.55);
+  backdrop-filter: blur(4px);
+}
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.97);
+  }
+}
+.modal-side {
+  margin: 0 0 0 auto;
+  height: 100svh;
+  max-height: 100svh;
+  width: min(520px, 100%);
+  border-radius: var(--r-panel) 0 0 var(--r-panel);
+}
+.modal-side[open] {
+  animation: side-in 0.5s var(--ease);
+}
+@keyframes side-in {
+  from {
+    transform: translateX(60px);
+    opacity: 0;
+  }
+}
+.modal-body {
+  position: relative;
+  padding: 36px;
+}
+.modal-close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+}
+@media (max-width: 600px) {
+  .modal-body {
+    padding: 28px 22px;
+  }
+}
+
+.is-armed {
+  background: var(--danger) !important;
+  color: #fff !important;
+  box-shadow: none !important;
+}
