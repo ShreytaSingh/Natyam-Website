@@ -1,5 +1,5 @@
 /**
- * Natyam rhythm engine — a look-ahead Web Audio scheduler that synthesises
+ * Natyam rhythm engine: a look-ahead Web Audio scheduler that synthesises
  * mridangam-like strokes for solkattu syllables, ghungroo bells on the first
  * count of each cycle, an optional tanpura drone, and UI chimes.
  * No audio assets are required.
@@ -25,7 +25,7 @@ export const KALAM_SUBDIVISION: Record<1 | 2 | 3, number> = { 1: 1, 2: 2, 3: 4 }
 
 export function soundForBol(bol: string): Sound {
   const b = bol.toLowerCase();
-  if (b === '–' || b === '-' || b === '') return 'rest';
+  if (b === '-' || b === '') return 'rest';
   if (['tai', 'thai', 'tha'].includes(b)) return 'thom';
   if (['tam', 'tom', 'tham', 'dhin', 'jha', 'dheem'].includes(b)) return 'dheem';
   if (['ta', 'tat', 'dhit', 'ki', 'ka', 'ri', 'dhi', 'ti'].includes(b)) return 'nam';
@@ -191,7 +191,7 @@ class RhythmEngine {
       this.queue.push({ time: this.nextTime, ev, fired: false });
       this.nextTime += this.interval();
     }
-    // Drone plucks: Pa, Sa', Sa', Sa — roughly every 0.95 s
+    // Drone plucks: Pa, Sa', Sa', Sa, roughly every 0.95 s
     if (this.settings.drone && this.droneBus) {
       while (this.droneTime < horizon + 0.2) {
         const sa = 138.59;
@@ -294,7 +294,7 @@ class RhythmEngine {
     if (ev.accent === 2 && this.settings.bells && sound !== 'click' && sound !== 'clickHi') this.bells(t);
   }
 
-  /** A cluster of small bells shaken once — ghungroo on sam. */
+  /** A cluster of small bells shaken once: ghungroo on sam. */
   private bells(t: number) {
     const ctx = this.ctx!;
     const out = this.run!;

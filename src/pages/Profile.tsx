@@ -275,7 +275,7 @@ export default function Profile() {
         </div>
         <div className="ps ps-fav">
           <span>Most practised</span>
-          <strong>{stats.favourite?.title ?? '—'}</strong>
+          <strong>{stats.favourite?.title ?? 'None yet'}</strong>
           <em>{stats.favourite ? `${stats.favourite.count} sessions` : 'Nothing yet'}</em>
         </div>
       </section>

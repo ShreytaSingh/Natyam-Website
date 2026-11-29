@@ -173,7 +173,7 @@ export default function Practice() {
     completedReps.current = pos.rep + (atEnd ? 1 : 0);
     if (completedReps.current === 0) {
       reset();
-      toast('Nothing saved — finish at least one round to log a session.', 'info');
+      toast('Nothing saved. Finish at least one round to log a session.', 'info');
       return;
     }
     finish(false);
@@ -241,9 +241,9 @@ export default function Practice() {
     centerMain = String(pos.countIn || '');
     centerSub = 'Count in';
   } else if (pos.idx >= 0) {
-    centerMain = adavu.bols[pos.idx] === '–' ? '·' : adavu.bols[pos.idx];
+    centerMain = adavu.bols[pos.idx] === '-' ? '·' : adavu.bols[pos.idx];
     centerTop = `Round ${pos.rep + 1} of ${target}`;
-    centerSub = beatInCycle >= 0 ? `${beatInCycle + 1} · ${adiTalaKriya[beatInCycle]}` : '';
+    centerSub = beatInCycle >= 0 ? `${beatInCycle + 1}: ${adiTalaKriya[beatInCycle]}` : '';
   }
 
   return (
@@ -284,7 +284,7 @@ export default function Practice() {
 
           <div className="pr-block">
             <h2 className="pr-label">
-              Tempo <small>Recommended for {mode.toLowerCase()}: {tr}–{trMax}</small>
+              Tempo <small>Recommended for {mode.toLowerCase()}: {tr}-{trMax}</small>
             </h2>
             <TempoControl bpm={bpm} onChange={setBpm} dark />
           </div>

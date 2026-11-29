@@ -120,7 +120,7 @@ export function AppShell() {
       </nav>
       <footer className="app-foot">
         <LotusMark size={22} />
-        <p>Natyam · The Digital World of Dance. Preserving tradition, practising with technology.</p>
+        <p>Natyam, the digital world of dance. Preserving tradition, practising with technology.</p>
         <p className="credit">A Software Engineering Lab project by Shreyta Singh (2612191017)</p>
       </footer>
     </div>

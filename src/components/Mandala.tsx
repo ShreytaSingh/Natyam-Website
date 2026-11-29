@@ -103,7 +103,7 @@ export default function Mandala({
           const ly = C - Math.cos(rad) * labelR;
           const state = active < 0 ? 'idle' : i === active ? 'on' : i < active ? 'past' : 'future';
           const beatStart = i % perBeat === 0;
-          const rest = bol === '–' || bol === '-';
+          const rest = bol === '-';
           return (
             <g key={i} className={`m-petal m-${state} ${i === 0 ? 'm-sam' : ''} ${beatStart ? 'm-beat' : ''}`}>
               <path

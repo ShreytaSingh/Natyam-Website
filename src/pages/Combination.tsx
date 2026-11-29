@@ -204,7 +204,7 @@ export default function Combination() {
     setDraft(d);
     setSaved(d);
     setNameError('');
-    toast(draft.id ? `Saved changes to “${c.name}”` : `Saved “${c.name}”`);
+    toast(draft.id ? `Saved changes to "${c.name}"` : `Saved "${c.name}"`);
     return c;
   };
 
@@ -215,7 +215,7 @@ export default function Combination() {
     let n = 2;
     while (combos.some((x) => x.name === name)) name = `${c.name} (copy ${n++})`;
     saveCombo({ name, bpm: c.bpm, kalam: c.kalam, loops: c.loops, steps: c.steps.map((s) => ({ ...s, uid: uid() })) });
-    toast(`Duplicated as “${name}”`);
+    toast(`Duplicated as "${name}"`);
   };
 
   const remove = (id: string) => {
@@ -225,7 +225,7 @@ export default function Combination() {
       setDraft((d) => ({ ...d, id: undefined }));
       setSaved(blank());
     }
-    toast(`Deleted “${c?.name}”`);
+    toast(`Deleted "${c?.name}"`);
   };
 
   const counts = comboCounts(draft);
@@ -456,7 +456,7 @@ export default function Combination() {
               </div>
               <div>
                 <dt>Duration</dt>
-                <dd>{draft.steps.length ? formatDuration(est) : '—'}</dd>
+                <dd>{draft.steps.length ? formatDuration(est) : 'None yet'}</dd>
               </div>
             </dl>
             <div className="comp-actions">

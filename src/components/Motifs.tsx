@@ -15,7 +15,7 @@ export function LotusMark({ size = 34, className, style }: { size?: number; clas
   );
 }
 
-/** A row of kolam pulli (dots) joined by a looping line — used as a divider. */
+/** A row of kolam pulli (dots) joined by a looping line, used as a divider. */
 export function KolamRule({ width = 160, className }: { width?: number; className?: string }) {
   const n = Math.max(3, Math.round(width / 20));
   const step = width / n;

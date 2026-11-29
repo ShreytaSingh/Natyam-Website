@@ -12,7 +12,7 @@ function BolCells({ bols, active }: { bols: string[]; active: number }) {
     <ol className={`bol-cells ${bols.length > 8 ? 'long' : ''}`} aria-label={`Solkattu: ${bols.join(' ')}`}>
       {bols.map((b, i) => (
         <li key={i} className={`${i === active ? 'on' : ''} ${i % 8 === 0 ? 'sam' : ''}`}>
-          {b === '–' ? '·' : b}
+          {b === '-' ? '·' : b}
         </li>
       ))}
     </ol>
@@ -103,13 +103,13 @@ export default function AdavuLibrary() {
         <label className="search">
           <IconSearch />
           <span className="sr-only">Search adavus</span>
-          <input className="input" placeholder="Search by name or bol, like “Tai hat”" value={query} onChange={(e) => setQuery(e.target.value)} />
+          <input className="input" placeholder='Search by name or bol, like "Tai hat"' value={query} onChange={(e) => setQuery(e.target.value)} />
         </label>
       </div>
 
       {grouped.length === 0 && (
         <div className="empty">
-          <h3>No adavu matches “{query}”</h3>
+          <h3>No adavu matches "{query}"</h3>
           <p>Try a family name such as Natta, or a syllable such as Dhit.</p>
           <button className="btn btn-ghost btn-sm" onClick={() => setQuery('')}>
             Clear search
@@ -201,7 +201,7 @@ function AdavuDetail({ adavu }: { adavu: Adavu }) {
         <div>
           <dt>Suggested tempo</dt>
           <dd>
-            {levelInfo[adavu.level].tempo[0]}–{levelInfo[adavu.level].tempo[1]} BPM
+            {levelInfo[adavu.level].tempo[0]}-{levelInfo[adavu.level].tempo[1]} BPM
           </dd>
         </div>
       </dl>

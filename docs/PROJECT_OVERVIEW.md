@@ -30,7 +30,7 @@ Bharatanatyam students learn adavus (basic step units) in class, then practise a
 | Authentication | `/signup`, `/login` | Create an account (name, email, password with strength meter, level, bani/style, daily goal). Log in with clear error messages. Stay logged in after reload. Log out |
 | Dashboard | `/dashboard` | Personal greeting, daily goal ring, Continue practice card, weekly minutes chart, streak, session count, adavu of the day, saved combinations, song of the day |
 | Adavu library | `/adavu` | 25 adavus in 10 families across Beginner, Intermediate and Advanced. Search by name or syllable, filter by level, preview the rhythm, open details (steps, stance, hands, focus, suggested tempo) |
-| Practice studio | `/practice` | Pick a mode (level) and an adavu. Set tempo 60–120 BPM (slider, ±1, presets, tap tempo), speed (1st/2nd/3rd kalam) and repetitions (4/8/12/16/20 or custom). Use count-in, ghungroo bells and tanpura drone. Automatic round counting, pause/resume, end early. Completion summary. Session logged |
+| Practice studio | `/practice` | Pick a mode (level) and an adavu. Set tempo 60-120 BPM (slider, ±1, presets, tap tempo), speed (1st/2nd/3rd kalam) and repetitions (4/8/12/16/20 or custom). Use count-in, ghungroo bells and tanpura drone. Automatic round counting, pause/resume, end early. Completion summary. Session logged |
 | Combination builder | `/combination` | Name a sequence, set tempo, speed, per-step repetitions and whole-sequence repetitions. Add adavus by click or drag. Reorder, duplicate and remove steps. Start from templates. Save, edit, duplicate or delete. Practise in a full-screen player |
 | Song explorer | `/songs`, `/songs/:id` | 10 compositions in Kannada, Tamil, Telugu and Sanskrit. Search title, composer, raga, tala or lyrics. Filter by language and theme. View the original script, transliteration, word-by-word gloss, line meaning and bhava note |
 | Profile | `/profile` | Edit profile and password. Lifetime stats (total time, current and best streak, sessions, most practised). 26-week consistency heatmap. Filterable practice history with "practise again" and delete. Saved combinations |
@@ -63,7 +63,7 @@ The features were organised into three incremental deliveries. Each phase produc
 |---|---|---|
 | Rhythm engine | Web Audio look-ahead scheduler: a 25 ms timer schedules notes 0.12 s ahead for sample-accurate timing. Every sound is synthesised, so no audio files are needed: mridangam strokes per syllable (*thom*, *dheem*, *nam*, *ki*), ghungroo bells on samam (the first beat), tanpura drone, count-in clicks and a completion chime. Keeps time in background tabs | `src/lib/audio.ts`, `src/lib/sound.ts` |
 | Beat mandala | Signature SVG visual: one lotus petal per syllable lights up gold in time, with a progress ring and the current syllable and tala action in the centre | `src/components/Mandala.tsx`, `.css` |
-| Practice studio | Mode selection, tempo 60–120 BPM (clamped everywhere), presets (Vilambita 60, Madhya 90, Druta 120), tap tempo, kalam 1/2/3, repetition presets 4–20 plus a custom stepper, sound settings, keyboard shortcuts, solkattu and step guide synchronised with the beat | `src/pages/Practice.tsx`, `.css`, `src/lib/tempo.ts` |
+| Practice studio | Mode selection, tempo 60-120 BPM (clamped everywhere), presets (Vilambita 60, Madhya 90, Druta 120), tap tempo, kalam 1/2/3, repetition presets 4-20 plus a custom stepper, sound settings, keyboard shortcuts, solkattu and step guide synchronised with the beat | `src/pages/Practice.tsx`, `.css`, `src/lib/tempo.ts` |
 | Session logging | Completed and ended-early sessions saved with adavu, level, tempo, speed, rounds, target and active duration (pauses excluded). Completion summary with petal animation | `src/lib/store.ts` (`logSession`) |
 | Statistics | Minutes this week (Monday start), current and best streak, total sessions and minutes, favourite item, daily minutes | `src/lib/stats.ts` |
 | Dashboard | Greeting, daily goal ring, Continue practice (resumes the exact adavu, tempo and reps), weekly bar chart with goal line and tooltips, module gateway, adavu of the day | `src/pages/Dashboard.tsx`, `.css` |
@@ -76,7 +76,7 @@ The features were organised into three incremental deliveries. Each phase produc
 
 | Deliverable | Details | Main files |
 |---|---|---|
-| Combination builder | Name (unique per user), tempo, speed, whole-sequence repetitions (1–10), per-step repetitions (1–16), drag-and-drop or button reordering, duplicate/remove step, 3 templates, live totals (counts and estimated duration), save/edit/duplicate/delete with two-click confirm, draft kept while navigating, unsaved-changes warning | `src/pages/Combination.tsx`, `.css` |
+| Combination builder | Name (unique per user), tempo, speed, whole-sequence repetitions (1-10), per-step repetitions (1-16), drag-and-drop or button reordering, duplicate/remove step, 3 templates, live totals (counts and estimated duration), save/edit/duplicate/delete with two-click confirm, draft kept while navigating, unsaved-changes warning | `src/pages/Combination.tsx`, `.css` |
 | Combination player | Full-screen stage with step timeline, separate step / repetition / loop counters, up-next, live tempo, pause/restart/end, session logging | `src/components/ComboPlayer.tsx`, `.css` |
 | Song repertoire | 10 public-domain compositions: Purandara Dasa, Vyasatirtha, Oothukkadu Venkata Kavi, Subramania Bharati, Annamacharya (×3), Tyagaraja, Jayadeva, Swathi Thirunal. Each has metadata and a full word-by-word gloss | `src/data/songs.ts` |
 | Song explorer | Search with diacritic-insensitive matching across title, composer, raga, tala, lyrics and meanings, with highlighting. Language and theme filters | `src/pages/Songs.tsx`, `src/lib/text.ts` |
@@ -145,7 +145,7 @@ Browser
 | Nuance in classical poetry | Two-tier translation (word-by-word and line-by-line) plus a bhava note per line for the dancer |
 | Web/backend schema divergence | One typed data layer (`store.ts`) with TypeScript interfaces shared by every page |
 | History performance | Sessions sorted once and cached per user. History is paginated with "Show more" |
-| Scope creep | Core modules delivered first (Phase 1–2). Social, AI and academy features stay in Future Scope |
+| Scope creep | Core modules delivered first (Phase 1-2). Social, AI and academy features stay in Future Scope |
 | Audio timing reliability | Audio-clock scheduling instead of `setInterval` beats. Works in background tabs |
 
 ---

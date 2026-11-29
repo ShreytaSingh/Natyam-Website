@@ -128,9 +128,9 @@ export default function Dashboard() {
           </h1>
           <p className="dash-lede">
             {stats.todayMinutes >= user.dailyGoal
-              ? 'Today’s goal is met. Anything more is a gift to your art.'
+              ? "Today's goal is met. Anything more is a gift to your art."
               : stats.todayMinutes > 0
-                ? `${user.dailyGoal - stats.todayMinutes} more minutes reach today’s goal.`
+                ? `${user.dailyGoal - stats.todayMinutes} more minutes reach today's goal.`
                 : stats.streak > 0
                   ? `Keep your ${stats.streak}-day streak alive with one session today.`
                   : 'One short session today starts your streak.'}

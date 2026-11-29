@@ -167,7 +167,7 @@ export default function Landing() {
               progress={0.3}
               centerTop="Round 3 of 8"
               centerMain="Tai"
-              centerSub="3 · Ring finger"
+              centerSub="3: Ring finger"
               className="mod-mandala"
             />
           </div>
@@ -226,7 +226,7 @@ export default function Landing() {
                 <i>please come, mother</i>
               </span>
             </div>
-            <p className="gloss-line">Come, Lakshmi, bringer of good fortune — the dancer’s hands welcome her into the home.</p>
+            <p className="gloss-line">Come, Lakshmi, bringer of good fortune. The dancer's hands welcome her into the home.</p>
           </div>
         </article>
       </section>
@@ -263,7 +263,7 @@ export default function Landing() {
       </section>
 
       <footer className="land-foot">
-        <p>Natyam — a Software Engineering Lab project by Shreyta Singh (Reg. No. 2612191017).</p>
+        <p>Natyam, a Software Engineering Lab project by Shreyta Singh (Reg. No. 2612191017).</p>
       </footer>
     </div>
   );

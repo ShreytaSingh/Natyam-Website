@@ -13,7 +13,7 @@
 
 ## 0. Current state: implemented end to end (handover of 2026-11-29)
 
-> Read this section first. Sections 1–4 below are the original specification. The "Current State" bullets inside them describe the code **before** this implementation and are now out of date.
+> Read this section first. Sections 1-4 below are the original specification. The "Current State" bullets inside them describe the code **before** this implementation and are now out of date.
 
 For a feature, phase and presentation write-up, see [`docs/PROJECT_OVERVIEW.md`](docs/PROJECT_OVERVIEW.md).
 
@@ -30,7 +30,7 @@ For a feature, phase and presentation write-up, see [`docs/PROJECT_OVERVIEW.md`]
 | Sign up / log in / logout / session persistence | `src/pages/Auth.tsx`, `src/lib/store.ts` | Field-level validation, password strength meter, duplicate-email and wrong-password errors. Login redirects back to the page that required it. Passwords are salted SHA-256 (`crypto.subtle`) |
 | Profile: view/edit, history, streaks, saved combos | `src/pages/Profile.tsx` | Edit modal covers name, email, level, bani, daily goal and password change. Also has lifetime stats, a 26-week heatmap, filterable history (practise again, delete) and combination cards |
 | Adavu library, Beginner/Intermediate/Advanced | `src/pages/AdavuLibrary.tsx`, `src/data/adavus.ts` | 10 families, 25 variations, each with bols, steps, stance, hands and focus. Search, level filter, inline audio preview, detail drawer (`?open=<id>`) |
-| Practice with audio, tempo 60–120, reps 4–20 | `src/pages/Practice.tsx` | Mode (level) selection, slider, ±1, presets (Vilambita 60 / Madhya 90 / Druta 120), tap tempo, kalam 1st/2nd/3rd, rep presets plus a custom stepper, count-in. Rounds are counted automatically. Pause, resume, reset, or end early and save. Space and ↑/↓ shortcuts. Completed and partial sessions are logged. URL is shareable (`?adavu=&bpm=&reps=&kalam=`) |
+| Practice with audio, tempo 60-120, reps 4-20 | `src/pages/Practice.tsx` | Mode (level) selection, slider, ±1, presets (Vilambita 60 / Madhya 90 / Druta 120), tap tempo, kalam 1st/2nd/3rd, rep presets plus a custom stepper, count-in. Rounds are counted automatically. Pause, resume, reset, or end early and save. Space and ↑/↓ shortcuts. Completed and partial sessions are logged. URL is shareable (`?adavu=&bpm=&reps=&kalam=`) |
 | Combination builder: name, tempo, per-step reps, whole-sequence reps, save, play | `src/pages/Combination.tsx`, `src/components/ComboPlayer.tsx` | Palette with search and level filter. Steps can be dragged in, reordered (drag or up/down), duplicated and removed. 3 templates. Save, edit, duplicate and delete (two-click confirm). Unique-name check. The working draft survives navigation (sessionStorage). Full-screen player with step timeline, step/rep/loop counters, up-next, live tempo and session logging. Deep links: `?id=`, `?play=1`, `?add=<adavuId>` |
 | Song explorer with word-to-word and line-by-line translation | `src/pages/Songs.tsx`, `src/pages/SongDetail.tsx`, `src/data/songs.ts` | 10 public-domain songs, 4 languages, original script plus transliteration. Views: Both / Word by word / Line by line (hover glosses). Bhava note per line. Search over title, composer, raga, tala and lyrics/meanings, with match highlighting. Language and theme filters |
 | Dashboard | `src/pages/Dashboard.tsx` | Greeting, daily goal ring, Continue practice (last adavu or combination), week chart, minutes this week, streak, sessions, adavu of the day, saved combos, song of the day |
@@ -41,7 +41,7 @@ For a feature, phase and presentation write-up, see [`docs/PROJECT_OVERVIEW.md`]
   - Each syllable maps to a synthesised stroke via `soundForBol` (thom / dheem / nam / ki).
   - It adds ghungroo on samam, a tanpura drone (Sa = C#), count-in clicks and a completion chime.
   - Event sources are closures. `patternSource()` serves adavus, and the player builds its own source for loops × steps × reps.
-- **Kalam:** tempo is the tala beat (60–120 BPM). 2nd and 3rd speed put 2 or 4 syllables on each beat (`KALAM_SUBDIVISION`).
+- **Kalam:** tempo is the tala beat (60-120 BPM). 2nd and 3rd speed put 2 or 4 syllables on each beat (`KALAM_SUBDIVISION`).
 - **Stats:** `src/lib/stats.ts` holds the week starting Monday, the streak (today or yesterday backwards), best streak, the heatmap, duration helpers and `demoSeed()`.
 - **UI:** `src/components/Mandala.tsx` (the signature beat mandala), `Shell.tsx` (top bar, zari border, mobile tab bar, `RequireAuth`/`GuestOnly`), `ui.tsx` (Modal on `<dialog>`, Toast, Stepper, TempoControl, PetalShower, ConfirmButton), `SoundControls.tsx`, `Icons.tsx`, `Motifs.tsx`.
 - **Design tokens:** `src/index.css`.
@@ -85,7 +85,7 @@ These flows were all run in a real browser at desktop size (1440×900) and on a 
 
 The end goal is a fully functional, seamless dance application where dancers can:
 1. **Create an account and log in** securely, with personalized data persistence.
-2. **Explore & Practice Adavus (Adavu Library):** Practice fundamental Bharatanatyam movements with audio rhythm/metronome/bols, choose proficiency levels (Beginner, Intermediate, Advanced), set tempo (60–120 BPM), and configure repetition targets with real-time feedback.
+2. **Explore & Practice Adavus (Adavu Library):** Practice fundamental Bharatanatyam movements with audio rhythm/metronome/bols, choose proficiency levels (Beginner, Intermediate, Advanced), set tempo (60-120 BPM), and configure repetition targets with real-time feedback.
 3. **Build & Practice Combinations (Combination Builder):** String together customized sequences of adavus into choreography routines, give them custom names, configure individual adavu repetition counts, configure entire combination repetition counts, adjust speed/tempo, and practice the entire sequence.
 4. **Explore & Understand Compositions (Song Explorer / Song Library):** Search and study classical songs with metadata (Raga, Tala, Composer, Language: Tamil, Kannada, Telugu, Sanskrit), viewing original script, English transliteration, **word-for-word translation**, and **line-by-line contextual translation**.
 5. **Navigate from an Elegant Dashboard:** Quick access to resume recent practice, launch any module, and view stats.
@@ -101,11 +101,11 @@ The end goal is a fully functional, seamless dance application where dancers can
   - `AdavuLibrary.tsx` has a static list of 6 adavus (Tatta, Natta, Vishnu, Tatta Metta, Teermanam, Kuditta Metta) with search and modal preview.
   - `Practice.tsx` has UI controls for tempo and repetitions, plus manual button clicking for reps, but lacks audio guidance and deep adavu customization.
 - **Required E2E Capabilities:**
-  1. **Comprehensive Adavu Catalog:** Expand the library to cover canonical Bharatanatyam adavu families with variations (Tatta Adavu 1–8, Natta Adavu 1–8, Visharu/Mardita Adavu, Kuditta Metta, Sarikal, Mandi, etc.) classified by difficulty: *Beginner*, *Intermediate*, *Advanced*.
+  1. **Comprehensive Adavu Catalog:** Expand the library to cover canonical Bharatanatyam adavu families with variations (Tatta Adavu 1-8, Natta Adavu 1-8, Visharu/Mardita Adavu, Kuditta Metta, Sarikal, Mandi, etc.) classified by difficulty: *Beginner*, *Intermediate*, *Advanced*.
   2. **Audio Metronome / Solkattu Rhythmic Accompaniment:**
      - Dancers need rhythmic audio to practice!
      - Implement rhythmic audio guidance (e.g., rhythmic clicks/mridangam thol sounds or synthetic Web Audio API solkattu beat generator: *Tai-ya-tai-hi*, *Tat-tai-tam*, etc. or calibrated metronome ticks matched to the selected BPM).
-     - Support tempo settings strictly in the range **60 to 120 BPM** (First speed ~60 BPM, Second speed ~80–90 BPM, Third speed ~120 BPM, with quick-select presets and fine-grained adjustment).
+     - Support tempo settings strictly in the range **60 to 120 BPM** (First speed ~60 BPM, Second speed ~80-90 BPM, Third speed ~120 BPM, with quick-select presets and fine-grained adjustment).
   3. **Repetition Counter & Audio Loop:**
      - User sets target repetitions (e.g., 4, 8, 12, 16, 20).
      - System counts beats and completed reps automatically or supports assisted tap mode, signaling completion visually and with audio cue.
@@ -121,7 +121,7 @@ The end goal is a fully functional, seamless dance application where dancers can
   1. **Sequence Creation & Custom Naming:**
      - Allow the dancer to give their custom combination a meaningful name (e.g., *"My Morning Jathi Sequence"*, *"Alarippu Korvei 1"*).
   2. **Multi-tier Repetition & Tempo Settings:**
-     - Set overall combination tempo (60–120 BPM) and speed multiplier.
+     - Set overall combination tempo (60-120 BPM) and speed multiplier.
      - Set individual repetitions for each adavu step within the sequence (e.g., Step 1 repeated 4 times, Step 2 repeated 2 times).
      - Set total sequence repetitions (how many full loops of the combination to practice, e.g., 1x, 2x, 3x).
   3. **Save & Retrieve Combinations:**
@@ -249,7 +249,7 @@ When you run Claude on the target machine with this repo:
 4. **Phase 3: Adavu Audio Practice Engine:**
    - Create audio generation using Web Audio API (or audio synthesis for clean rhythmic bols / metronome clicks that require no external assets, or bundling high-quality audio chimes).
    - Link Adavu selection from `AdavuLibrary.tsx` directly into `Practice.tsx` via route state or params (`/practice?adavu=...`).
-   - Implement auto-counting with tempo BPM timing loop (60–120 BPM).
+   - Implement auto-counting with tempo BPM timing loop (60-120 BPM).
    - Record completed practice sessions into history.
 5. **Phase 4: Combination Builder Enhancement:**
    - Add combination naming input.

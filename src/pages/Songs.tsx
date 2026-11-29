@@ -142,7 +142,7 @@ export default function Songs() {
       {hits.length === 0 ? (
         <div className="empty">
           <h3>No song matches</h3>
-          <p>Try a composer like Annamacharya, a raga like Kanada, or a word from the lyrics such as “Krishna”.</p>
+          <p>Try a composer like Annamacharya, a raga like Kanada, or a word from the lyrics such as "Krishna".</p>
           <button
             className="btn btn-ghost btn-sm"
             onClick={() => {
@@ -173,7 +173,7 @@ export default function Songs() {
                     {field === 'lyric' && line && (
                       <p className="song-hit">
                         <span>{norm(line.transliteration).includes(q) || !norm(line.meaning).includes(q) ? 'In the lyrics:' : 'In the meaning:'}</span>{' '}
-                        “{highlight(norm(line.transliteration).includes(q) || !norm(line.meaning).includes(q) ? line.transliteration : line.meaning, q)}”
+                        "{highlight(norm(line.transliteration).includes(q) || !norm(line.meaning).includes(q) ? line.transliteration : line.meaning, q)}"
                       </p>
                     )}
                   </div>

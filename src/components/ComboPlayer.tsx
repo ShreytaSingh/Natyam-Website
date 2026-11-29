@@ -308,8 +308,8 @@ export default function ComboPlayer({ combo, onClose }: { combo: PlayableCombo; 
           perBeat={sub}
           progress={total ? doneEvents / total : 0}
           centerTop={isCount ? 'Get ready' : cur && pos.idx >= 0 ? cur.adavu.name : 'Press play'}
-          centerMain={isCount ? String(pos.countIn || '') : pos.idx >= 0 && cur ? (cur.adavu.bols[pos.idx] === '–' ? '·' : cur.adavu.bols[pos.idx]) : (showBols[0] ?? '')}
-          centerSub={beat >= 0 ? `${beat + 1} · ${adiTalaKriya[beat]}` : `${bpm} BPM`}
+          centerMain={isCount ? String(pos.countIn || '') : pos.idx >= 0 && cur ? (cur.adavu.bols[pos.idx] === '-' ? '·' : cur.adavu.bols[pos.idx]) : (showBols[0] ?? '')}
+          centerSub={beat >= 0 ? `${beat + 1}: ${adiTalaKriya[beat]}` : `${bpm} BPM`}
           className="pl-mandala"
         />
 

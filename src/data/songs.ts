@@ -40,7 +40,7 @@ export interface Song {
   id: string;
   title: string;
   composer: string;
-  /** e.g. '1484–1564' */
+  /** e.g. '1484-1564' */
   composerEra: string;
   language: SongLanguage;
   raga: string;
@@ -69,7 +69,7 @@ export const songs: Song[] = [
     id: 'bhagyada-lakshmi-baramma',
     title: 'Bhagyada Lakshmi Baramma',
     composer: 'Purandara Dasa',
-    composerEra: '1484–1564',
+    composerEra: '1484-1564',
     language: 'Kannada',
     raga: 'Madhyamavati',
     tala: 'Adi',
@@ -234,7 +234,7 @@ export const songs: Song[] = [
     id: 'krishna-nee-begane-baaro',
     title: 'Krishna Nee Begane Baaro',
     composer: 'Vyasatirtha',
-    composerEra: '1460–1539',
+    composerEra: '1460-1539',
     language: 'Kannada',
     raga: 'Yamuna Kalyani',
     tala: 'Misra Chapu',
@@ -355,7 +355,7 @@ export const songs: Song[] = [
     id: 'alaipayuthey-kanna',
     title: 'Alaipayuthey Kanna',
     composer: 'Oothukkadu Venkata Kavi',
-    composerEra: 'c. 1700–1765',
+    composerEra: 'c. 1700-1765',
     language: 'Tamil',
     raga: 'Kanada',
     tala: 'Adi',
@@ -509,7 +509,7 @@ export const songs: Song[] = [
     id: 'chinnanchiru-kiliye',
     title: 'Chinnanchiru Kiliye',
     composer: 'Subramania Bharati',
-    composerEra: '1882–1921',
+    composerEra: '1882-1921',
     language: 'Tamil',
     raga: 'Ragamalika',
     tala: 'Adi',
@@ -672,7 +672,7 @@ export const songs: Song[] = [
     id: 'brahmam-okate',
     title: 'Brahmam Okate',
     composer: 'Annamacharya',
-    composerEra: '1408–1503',
+    composerEra: '1408-1503',
     language: 'Telugu',
     raga: 'Bowli',
     tala: 'Adi',
@@ -845,7 +845,7 @@ export const songs: Song[] = [
     id: 'jo-achyutananda',
     title: 'Jo Achyutananda',
     composer: 'Annamacharya',
-    composerEra: '1408–1503',
+    composerEra: '1408-1503',
     language: 'Telugu',
     raga: 'Navaroj',
     tala: 'Khanda Chapu',
@@ -1016,7 +1016,7 @@ export const songs: Song[] = [
     id: 'nagumomu-ganaleni',
     title: 'Nagumomu Ganaleni',
     composer: 'Tyagaraja',
-    composerEra: '1767–1847',
+    composerEra: '1767-1847',
     language: 'Telugu',
     raga: 'Abheri',
     tala: 'Adi',
@@ -1332,7 +1332,7 @@ export const songs: Song[] = [
     id: 'bhavayami-gopalabalam',
     title: 'Bhavayami Gopalabalam',
     composer: 'Annamacharya',
-    composerEra: '1408–1503',
+    composerEra: '1408-1503',
     language: 'Sanskrit',
     raga: 'Yamuna Kalyani',
     tala: 'Khanda Chapu',
@@ -1505,7 +1505,7 @@ export const songs: Song[] = [
     id: 'bhogindra-shayinam',
     title: 'Bhogindra Shayinam',
     composer: 'Swathi Thirunal',
-    composerEra: '1813–1846',
+    composerEra: '1813-1846',
     language: 'Sanskrit',
     raga: 'Kuntalavarali',
     tala: 'Khanda Chapu',
