@@ -11,6 +11,72 @@
 
 ---
 
+## 0. Current state: implemented end to end (handover of 2026-11-29)
+
+> Read this section first. Sections 1–4 below are the original specification. The "Current State" bullets inside them describe the code **before** this implementation and are now out of date.
+
+### Where the work lives
+- Branch **`feature/natyam-e2e-ui`**, cut from `master` at `42e92d6`. `master` is unchanged.
+- To merge: `git switch master && git merge --ff-only feature/natyam-e2e-ui` (or open a PR).
+- Run it with `npm install`, then `npm run dev`, then open http://localhost:5173.
+- `npm run build` and `npm run lint` both pass with zero errors and zero warnings.
+- Quickest tour: on the landing or login page, click **Explore as a demo dancer**. This creates `demo@natyam.dance` / `natyam123`, an Intermediate dancer with about 6 weeks of seeded history and 2 saved combinations.
+
+### Everything in the spec is implemented
+| Spec item | Where | Notes |
+|---|---|---|
+| Sign up / log in / logout / session persistence | `src/pages/Auth.tsx`, `src/lib/store.ts` | Field-level validation, password strength meter, duplicate-email and wrong-password errors. Login redirects back to the page that required it. Passwords are salted SHA-256 (`crypto.subtle`) |
+| Profile: view/edit, history, streaks, saved combos | `src/pages/Profile.tsx` | Edit modal covers name, email, level, bani, daily goal and password change. Also has lifetime stats, a 26-week heatmap, filterable history (practise again, delete) and combination cards |
+| Adavu library, Beginner/Intermediate/Advanced | `src/pages/AdavuLibrary.tsx`, `src/data/adavus.ts` | 10 families, 25 variations, each with bols, steps, stance, hands and focus. Search, level filter, inline audio preview, detail drawer (`?open=<id>`) |
+| Practice with audio, tempo 60–120, reps 4–20 | `src/pages/Practice.tsx` | Mode (level) selection, slider, ±1, presets (Vilambita 60 / Madhya 90 / Druta 120), tap tempo, kalam 1st/2nd/3rd, rep presets plus a custom stepper, count-in. Rounds are counted automatically. Pause, resume, reset, or end early and save. Space and ↑/↓ shortcuts. Completed and partial sessions are logged. URL is shareable (`?adavu=&bpm=&reps=&kalam=`) |
+| Combination builder: name, tempo, per-step reps, whole-sequence reps, save, play | `src/pages/Combination.tsx`, `src/components/ComboPlayer.tsx` | Palette with search and level filter. Steps can be dragged in, reordered (drag or up/down), duplicated and removed. 3 templates. Save, edit, duplicate and delete (two-click confirm). Unique-name check. The working draft survives navigation (sessionStorage). Full-screen player with step timeline, step/rep/loop counters, up-next, live tempo and session logging. Deep links: `?id=`, `?play=1`, `?add=<adavuId>` |
+| Song explorer with word-to-word and line-by-line translation | `src/pages/Songs.tsx`, `src/pages/SongDetail.tsx`, `src/data/songs.ts` | 10 public-domain songs, 4 languages, original script plus transliteration. Views: Both / Word by word / Line by line (hover glosses). Bhava note per line. Search over title, composer, raga, tala and lyrics/meanings, with match highlighting. Language and theme filters |
+| Dashboard | `src/pages/Dashboard.tsx` | Greeting, daily goal ring, Continue practice (last adavu or combination), week chart, minutes this week, streak, sessions, adavu of the day, saved combos, song of the day |
+
+### Architecture
+- **State:** `src/lib/store.ts` keeps a single localStorage DB (`natyam.db.v1`: users, sessions, combos) plus a session key (`natyam.session.v1`). Hooks are built on `useSyncExternalStore` (`useCurrentUser`, `useSessions`, `useCombos`). Tabs stay in sync through the `storage` event. Moving to a real backend means swapping this file only.
+- **Audio:** `src/lib/audio.ts` is a singleton `engine` with a Web Audio look-ahead scheduler that runs every 25 ms with a 0.12 s horizon. When the tab is hidden the horizon grows to 1.6 s and timer-driven dispatch keeps time.
+  - Each syllable maps to a synthesised stroke via `soundForBol` (thom / dheem / nam / ki).
+  - It adds ghungroo on samam, a tanpura drone (Sa = C#), count-in clicks and a completion chime.
+  - Event sources are closures. `patternSource()` serves adavus, and the player builds its own source for loops × steps × reps.
+- **Kalam:** tempo is the tala beat (60–120 BPM). 2nd and 3rd speed put 2 or 4 syllables on each beat (`KALAM_SUBDIVISION`).
+- **Stats:** `src/lib/stats.ts` holds the week starting Monday, the streak (today or yesterday backwards), best streak, the heatmap, duration helpers and `demoSeed()`.
+- **UI:** `src/components/Mandala.tsx` (the signature beat mandala), `Shell.tsx` (top bar, zari border, mobile tab bar, `RequireAuth`/`GuestOnly`), `ui.tsx` (Modal on `<dialog>`, Toast, Stepper, TempoControl, PetalShower, ConfirmButton), `SoundControls.tsx`, `Icons.tsx`, `Motifs.tsx`.
+- **Design tokens:** `src/index.css`.
+  - Palette: paper `#faf7f2`, kumkum `#800020`, zari `#c59b27`, peacock, turmeric and the dark "sanctum" stage.
+  - Fonts: Rozha One (display), Mukta (body), and Noto Tamil / Kannada / Telugu plus Tiro Devanagari for the scripts.
+  - Level colours: turmeric = Beginner, peacock = Intermediate, kumkum = Advanced.
+- Oxlint's `only-export-components` rule is satisfied by keeping hooks and constants in `src/lib/*` (toast, tempo, sound, text).
+
+### Verification done
+These flows were all run in a real browser at desktop size (1440×900) and on a mobile viewport (375×812):
+- landing mandala playback
+- signup validation and success
+- reload persistence
+- logout and protected-route redirect
+- wrong-password and successful login with redirect back
+- demo login
+- dashboard stats
+- adavu search and drawer
+- practice: complete, pause/resume, end early and log
+- combination add, reorder, reps, save validation, save, duplicate, delete, deep-link play, player end-early logging
+- song search (including meaning matches), detail views
+- profile edit and password-change validation
+- history and heatmap
+
+### Known caveats and open items
+- Data is browser-local only, which the spec allowed. Accounts do not sync across devices.
+- Adavu bol patterns are reasonable teaching versions. Banis differ, and the UI tells students to follow their teacher.
+- Song data to double-check against the version taught:
+  - Bhogindra Shayinam tala: Khanda Chapu used; karnatik.com lists Jhampa.
+  - Chinnanchiru Kiliye tala: Adi used; sometimes Rupakam.
+  - Chandana Charchita raga: shown as Ragamalika (popularly Kamas).
+  - A few lyric spelling variants.
+  - Papanasam Sivan was deliberately left out because his songs are still under copyright.
+- Possible next steps: a real backend/auth, recorded mridangam samples as an option, export of practice history, and a PWA/offline mode.
+
+---
+
 ## 1. Executive Summary & End Goal
 
 **Natyam** is an interactive web and digital practice application designed for Bharatanatyam practitioners, students, and remote learners. The core mission is to bridge traditional classical dance pedagogy with digital assistance tools.

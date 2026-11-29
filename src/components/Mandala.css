@@ -1,0 +1,172 @@
+.mandala {
+  --m-fg: #f6e7c1;
+  --m-line: rgba(232, 196, 90, 0.38);
+  --m-past: rgba(232, 196, 90, 0.16);
+  --m-core: #2a1016;
+  --m-track: rgba(232, 196, 90, 0.14);
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: 520px;
+  aspect-ratio: 1;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--zari-light);
+  border-radius: 50%;
+}
+.mandala-day {
+  --m-fg: var(--kumkum);
+  --m-line: rgba(128, 0, 32, 0.32);
+  --m-past: rgba(197, 155, 39, 0.2);
+  --m-core: #fffaf0;
+  --m-track: rgba(128, 0, 32, 0.08);
+  color: var(--zari);
+}
+.mandala > * {
+  grid-area: 1 / 1;
+}
+.mandala-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.mandala-halo {
+  width: 108%;
+  height: 108%;
+  opacity: 0.5;
+  pointer-events: none;
+}
+.mandala.is-playing .mandala-halo {
+  animation: halo-spin 90s linear infinite;
+}
+@keyframes halo-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.m-track {
+  fill: none;
+  stroke: var(--m-track);
+  stroke-width: 5;
+}
+.m-progress {
+  fill: none;
+  stroke: var(--zari-light);
+  stroke-width: 5;
+  stroke-linecap: round;
+  transition: stroke-dasharray 0.4s var(--ease);
+}
+.mandala-day .m-progress {
+  stroke: var(--kumkum);
+}
+
+.m-petal path {
+  fill: transparent;
+  stroke: var(--m-line);
+  stroke-width: 1.4;
+  transition: fill 0.35s ease, stroke 0.35s ease;
+}
+.m-petal.m-beat path {
+  stroke-width: 1.8;
+}
+.m-petal.m-past path {
+  fill: var(--m-past);
+}
+.m-petal.m-on path {
+  stroke: #fff1c2;
+  transition: none;
+}
+.m-bol {
+  fill: var(--m-fg);
+  font-family: var(--sans);
+  font-weight: 600;
+  text-anchor: middle;
+  dominant-baseline: central;
+  opacity: 0.72;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+.m-petal.m-on .m-bol {
+  fill: var(--sanctum);
+  opacity: 1;
+}
+.mandala-day .m-petal.m-on .m-bol {
+  fill: var(--sanctum);
+}
+.m-rest {
+  opacity: 0.5;
+}
+.m-sam-dot {
+  fill: var(--kumkum);
+  stroke: var(--zari-light);
+  stroke-width: 1.5;
+}
+.mandala-night .m-sam-dot {
+  fill: #ff6a5f;
+}
+.m-core {
+  fill: var(--m-core);
+  stroke: var(--m-line);
+}
+.m-core-ring {
+  fill: none;
+  stroke: var(--m-line);
+  stroke-dasharray: 1 5;
+}
+
+.mandala-center {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  width: 30%;
+  aspect-ratio: 1;
+  pointer-events: none;
+  text-align: center;
+  line-height: 1;
+}
+.mc-top {
+  font-size: clamp(0.62rem, 1.6vw, 0.78rem);
+  color: var(--m-fg);
+  opacity: 0.65;
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+.mc-main {
+  font-family: var(--display);
+  font-size: clamp(1.7rem, 5vw, 2.9rem);
+  color: var(--m-fg);
+  white-space: nowrap;
+}
+.mandala-night .mc-main {
+  color: #fff1c2;
+  text-shadow: 0 0 22px rgba(232, 196, 90, 0.6);
+}
+.mc-main.pulse {
+  animation: bol-pulse 0.42s var(--ease);
+}
+@keyframes bol-pulse {
+  0% {
+    transform: scale(1.32);
+    opacity: 0.4;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+.mc-sub {
+  margin-top: 8px;
+  font-size: clamp(0.62rem, 1.6vw, 0.8rem);
+  color: var(--m-fg);
+  opacity: 0.7;
+}
+button.mandala {
+  cursor: pointer;
+}
+button.mandala:focus-visible {
+  outline-offset: 8px;
+  border-radius: 50%;
+}

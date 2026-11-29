@@ -1,0 +1,316 @@
+.player {
+  --fg: #f6e7c1;
+  --fg-soft: rgba(246, 231, 193, 0.66);
+  --fg-faint: rgba(246, 231, 193, 0.42);
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  gap: 18px;
+  padding: 24px clamp(16px, 4vw, 48px) 22px;
+  background: radial-gradient(ellipse at 50% 30%, #3e1621 0%, var(--sanctum) 65%);
+  color: var(--fg);
+  overflow: auto;
+  animation: fade-in 0.4s ease;
+}
+.pl-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.pl-kicker {
+  color: var(--zari-light);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.pl-top h1 {
+  color: #fff1c2;
+  font-size: clamp(1.8rem, 3.4vw, 2.8rem);
+}
+.pl-close {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(246, 231, 193, 0.08);
+  color: var(--fg);
+  display: grid;
+  place-items: center;
+}
+.pl-close:hover {
+  background: rgba(246, 231, 193, 0.16);
+}
+.pl-close svg {
+  width: 20px;
+  height: 20px;
+}
+
+.pl-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.pl-timeline li {
+  position: relative;
+  flex: 1 0 150px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(246, 231, 193, 0.05);
+  box-shadow: inset 0 0 0 1px rgba(232, 196, 90, 0.14);
+  overflow: hidden;
+  font-size: 0.86rem;
+  color: var(--fg-soft);
+}
+.pl-tl-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: rgba(232, 196, 90, 0.16);
+  transition: width 0.25s linear;
+}
+.pl-timeline li > span:not(.pl-tl-fill) {
+  position: relative;
+}
+.pl-tl-n {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(246, 231, 193, 0.1);
+  font-weight: 700;
+  font-size: 0.74rem;
+}
+.pl-tl-name {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+}
+.pl-tl-reps {
+  color: var(--zari-light);
+  font-weight: 700;
+}
+.pl-timeline li.now {
+  box-shadow: inset 0 0 0 1.5px var(--zari-light);
+  color: #fff1c2;
+}
+.pl-timeline li.now .pl-tl-n,
+.pl-timeline li.done .pl-tl-n {
+  background: var(--zari-light);
+  color: var(--sanctum);
+}
+
+.pl-main {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr) 260px;
+  align-items: center;
+  gap: 28px;
+  min-height: 0;
+}
+.pl-mandala {
+  justify-self: center;
+  max-width: min(520px, 58vh);
+}
+.pl-counters {
+  display: grid;
+  gap: 18px;
+}
+.pl-counter {
+  display: grid;
+  padding-left: 16px;
+  border-left: 2px solid rgba(232, 196, 90, 0.35);
+}
+.pl-counter span {
+  font-size: 0.8rem;
+  color: var(--zari-light);
+  font-weight: 600;
+}
+.pl-counter strong {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 3rem;
+  line-height: 1;
+  color: #fff1c2;
+  font-variant-numeric: tabular-nums;
+}
+.pl-counter small {
+  font-size: 1.3rem;
+  color: var(--fg-faint);
+}
+.pl-counter em {
+  font-style: normal;
+  font-size: 0.82rem;
+  color: var(--fg-faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pl-side {
+  display: grid;
+  gap: 22px;
+}
+.pl-next {
+  display: grid;
+  gap: 2px;
+}
+.pl-next span,
+.pl-tempo > span {
+  font-size: 0.8rem;
+  color: var(--zari-light);
+  font-weight: 600;
+}
+.pl-next strong {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 1.5rem;
+  color: #fff1c2;
+}
+.pl-tempo {
+  display: grid;
+  gap: 4px;
+}
+.pl-tempo div {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.pl-tempo strong {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 2.6rem;
+  line-height: 1;
+  color: #fff1c2;
+  min-width: 3ch;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.pl-tempo button {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(232, 196, 90, 0.12);
+  color: var(--zari-light);
+}
+.pl-tempo button:disabled {
+  opacity: 0.3;
+}
+.pl-tempo button svg {
+  width: 18px;
+  height: 18px;
+}
+.pl-tempo small {
+  color: var(--fg-faint);
+  font-size: 0.8rem;
+}
+
+.pl-bottom {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+}
+.pl-progress {
+  width: 100%;
+  height: 4px;
+  border-radius: 4px;
+  background: rgba(246, 231, 193, 0.1);
+  overflow: hidden;
+}
+.pl-progress span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--zari), var(--zari-light));
+  transition: width 0.25s linear;
+}
+.pl-meta {
+  color: var(--fg-faint);
+  font-size: 0.86rem;
+}
+.pl-meta strong {
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+}
+
+.pl-result {
+  position: fixed;
+  inset: 0;
+  z-index: 210;
+  display: grid;
+  place-items: center;
+  background: rgba(27, 9, 13, 0.7);
+  backdrop-filter: blur(6px);
+  animation: fade-in 0.4s ease;
+}
+.pl-result-card {
+  position: relative;
+  z-index: 70;
+  width: min(460px, calc(100% - 32px));
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: 40px 32px;
+  border-radius: var(--r-panel);
+  background: var(--sanctum-2);
+  box-shadow: inset 0 0 0 1px rgba(232, 196, 90, 0.25), var(--shadow-pop);
+}
+.pl-result-card h2 {
+  color: #fff1c2;
+  font-size: 2.2rem;
+}
+.pl-result-card p {
+  color: var(--fg-soft);
+}
+.pl-result-card .summary-seal {
+  background: rgba(246, 231, 193, 0.1);
+  color: var(--fg);
+}
+.pl-result-card .summary-seal.ok {
+  background: radial-gradient(circle at 35% 30%, #fff1c2, var(--zari) 60%, #9c7413);
+  color: var(--sanctum);
+  box-shadow: 0 0 0 8px rgba(232, 196, 90, 0.15);
+}
+.pl-back {
+  color: var(--fg);
+}
+.pl-back:hover {
+  background: rgba(246, 231, 193, 0.1);
+  color: #fff;
+}
+
+@media (max-width: 1100px) {
+  .pl-main {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+  .pl-counters {
+    grid-template-columns: repeat(3, 1fr);
+    width: 100%;
+    order: -1;
+  }
+  .pl-counter strong {
+    font-size: 2.2rem;
+  }
+  .pl-side {
+    width: 100%;
+    grid-template-columns: 1fr 1fr;
+  }
+  .pl-side .sound {
+    grid-column: 1 / -1;
+  }
+  .pl-mandala {
+    max-width: min(420px, 90vw);
+  }
+}
