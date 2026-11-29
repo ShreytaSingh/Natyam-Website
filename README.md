@@ -11,6 +11,7 @@ An interactive dance practice and learning platform designed for Bharatanatyam p
 
 ## 📖 Key Documentation
 
+- **Project Overview & Presentation Guide:** [`docs/PROJECT_OVERVIEW.md`](./docs/PROJECT_OVERVIEW.md). Features, the three development phases, architecture, testing and a demo script.
 - **Claude Handover & E2E Specification:** [`CLAUDE_HANDOVER.md`](./CLAUDE_HANDOVER.md) — Comprehensive guide for end-to-end implementation across all modules.
 - **SE Lab 1 Documentation Report:** [`docs/SE_LAB1_REPORT.md`](./docs/SE_LAB1_REPORT.md) — Full transcript and breakdown of Software Engineering Lab 1 (Planning, Cost/Time Estimation, SQA, Complexity, Bottlenecks).
 - **Original PDF Submission:** [`docs/ShreytaSingh_2612191017_SELab1.pdf`](./docs/ShreytaSingh_2612191017_SELab1.pdf).

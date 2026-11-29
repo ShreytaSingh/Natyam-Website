@@ -15,6 +15,8 @@
 
 > Read this section first. Sections 1–4 below are the original specification. The "Current State" bullets inside them describe the code **before** this implementation and are now out of date.
 
+For a feature, phase and presentation write-up, see [`docs/PROJECT_OVERVIEW.md`](docs/PROJECT_OVERVIEW.md).
+
 ### Where the work lives
 - Branch **`feature/natyam-e2e-ui`**, cut from `master` at `42e92d6`. `master` is unchanged.
 - To merge: `git switch master && git merge --ff-only feature/natyam-e2e-ui` (or open a PR).
