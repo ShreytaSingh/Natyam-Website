@@ -1,32 +1,50 @@
-# React + TypeScript + Vite
+# NATYAM: The Digital World of Dance
+> *Preserving Tradition. Practicing with Technology.*
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+An interactive dance practice and learning platform designed for Bharatanatyam practitioners, students, and enthusiasts.
 
-Currently, two official plugins are available:
+**Author:** Shreyta Singh (Reg. No.: 2612191017)  
+**Project:** Software Engineering Lab (SE LAB)  
+**Architecture:** React 19 + TypeScript + Vite + React Router v7
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+---
 
-## React Compiler
+## 📖 Key Documentation
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Claude Handover & E2E Specification:** [`CLAUDE_HANDOVER.md`](./CLAUDE_HANDOVER.md) — Comprehensive guide for end-to-end implementation across all modules.
+- **SE Lab 1 Documentation Report:** [`docs/SE_LAB1_REPORT.md`](./docs/SE_LAB1_REPORT.md) — Full transcript and breakdown of Software Engineering Lab 1 (Planning, Cost/Time Estimation, SQA, Complexity, Bottlenecks).
+- **Original PDF Submission:** [`docs/ShreytaSingh_2612191017_SELab1.pdf`](./docs/ShreytaSingh_2612191017_SELab1.pdf).
 
-## Expanding the Oxlint configuration
+---
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+## 🌟 Core Modules & End Goal
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+1. **User Authentication & Profile:** Secure account creation, login, and profile tracking for practice streaks and history.
+2. **Adavu Library & Audio Practice:** Comprehensive adavu catalog categorized by difficulty (Beginner, Intermediate, Advanced), interactive practice mode with audio rhythm guidance, tempo adjustment (60–120 BPM), and repetition counters.
+3. **Combination Builder:** Custom choreography sequencer where dancers arrange adavu sequences, assign unique names, configure individual adavu repetitions, whole combination repetitions, and practice the entire routine.
+4. **Song Explorer:** Classical compositions across Kannada, Tamil, Telugu, and Sanskrit with detailed metadata (Raga, Tala, Composer), original lyrics, **word-for-word English translation**, and **line-by-line contextual meaning**.
+5. **Dashboard:** Central navigation hub with quick-start practice shortcuts and weekly consistency tracking.
+
+---
+
+## 🚀 Getting Started
+
+### 1. Install Dependencies
+```bash
+npm install
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+### 2. Run the Development Server
+```bash
+npm run dev
+```
+
+### 3. Build for Production
+```bash
+npm run build
+```
+
+### 4. Lint
+```bash
+npm run lint
+```
