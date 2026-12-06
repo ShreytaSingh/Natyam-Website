@@ -111,11 +111,15 @@ function EditProfile({ onDone }: { onDone: () => void }) {
     if (Object.keys(errs).length) return;
     try {
       if (pw) await changePassword(cur, pw);
-      updateProfile({ name: name.trim(), email, level, style, dailyGoal: goal });
+      await updateProfile({ name: name.trim(), email, level, style, dailyGoal: goal });
       toast(pw ? 'Profile and password updated' : 'Profile updated');
       onDone();
     } catch (err) {
-      if (err instanceof AuthError) setErrors({ [err.field ?? 'form']: err.message });
+      if (err instanceof AuthError) {
+        setErrors({ [err.field ?? 'form']: err.message });
+      } else {
+        setErrors({ form: 'Unable to update profile. Please try again.' });
+      }
     }
   };
 
@@ -237,9 +241,14 @@ export default function Profile() {
           </button>
           <button
             className="btn btn-quiet"
-            onClick={() => {
-              logout();
-              navigate('/');
+            onClick={async () => {
+              try {
+                await logout();
+                navigate('/login', { replace: true });
+              } catch (error) {
+                console.error('Logout failed:', error);
+                toast('Unable to log out. Please try again.');
+              }
             }}
           >
             <IconLogout /> Log out

@@ -18,8 +18,8 @@
 .lang-btn {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding: 6px 16px 6px 6px;
+  gap: 8px;
+  padding: 8px 16px;
   border-radius: 999px;
   border: 1.5px solid var(--line-strong);
   background: transparent;
@@ -87,7 +87,7 @@
 }
 .song-row {
   display: grid;
-  grid-template-columns: 64px minmax(0, 1fr) minmax(260px, 380px);
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 380px);
   gap: 24px;
   align-items: center;
   padding: 26px 12px;
@@ -505,15 +505,11 @@ mark {
 
 @media (max-width: 1000px) {
   .song-row {
-    grid-template-columns: 52px minmax(0, 1fr);
-  }
-  .song-glyph {
-    width: 52px;
-    height: 52px;
-    font-size: 1.4rem;
+    grid-template-columns: 1fr;
+    gap: 14px;
   }
   .song-meta {
-    grid-column: 2;
+    grid-column: 1;
     grid-template-columns: repeat(4, auto);
     justify-content: start;
   }

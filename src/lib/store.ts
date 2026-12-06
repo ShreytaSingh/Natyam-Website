@@ -1,4 +1,6 @@
+
 import { useSyncExternalStore } from 'react';
+import { supabase } from './supabase';
 
 export type Level = 'Beginner' | 'Intermediate' | 'Advanced';
 export type Kalam = 1 | 2 | 3;
@@ -11,7 +13,7 @@ export interface User {
   salt: string;
   level: Level;
   style: string;
-  dailyGoal: number; // minutes
+  dailyGoal: number;
   createdAt: number;
 }
 
@@ -26,7 +28,7 @@ export interface PracticeSession {
   level: Level;
   bpm: number;
   kalam: Kalam;
-  reps: number; // completed repetitions (adavu) or loops (combination)
+  reps: number;
   targetReps: number;
   durationSec: number;
   completed: boolean;
@@ -74,8 +76,11 @@ function loadDB(): DB {
   try {
     const raw = localStorage.getItem(DB_KEY);
     if (!raw) return emptyDB();
+
     const parsed = JSON.parse(raw) as DB;
+
     if (!parsed || parsed.version !== 1) return emptyDB();
+
     return {
       version: 1,
       users: parsed.users ?? [],
@@ -92,7 +97,10 @@ let state: State = {
   currentUserId: localStorage.getItem(SESSION_KEY),
 };
 
-if (state.currentUserId && !state.db.users.some((u) => u.id === state.currentUserId)) {
+if (
+  state.currentUserId &&
+  !state.db.users.some((u) => u.id === state.currentUserId)
+) {
   state = { ...state, currentUserId: null };
   localStorage.removeItem(SESSION_KEY);
 }
@@ -100,28 +108,36 @@ if (state.currentUserId && !state.db.users.some((u) => u.id === state.currentUse
 const listeners = new Set<() => void>();
 
 function emit() {
-  listeners.forEach((l) => l());
+  listeners.forEach((listener) => listener());
 }
 
 function commit(next: State) {
   state = next;
   localStorage.setItem(DB_KEY, JSON.stringify(next.db));
-  if (next.currentUserId) localStorage.setItem(SESSION_KEY, next.currentUserId);
-  else localStorage.removeItem(SESSION_KEY);
+
+  if (next.currentUserId) {
+    localStorage.setItem(SESSION_KEY, next.currentUserId);
+  } else {
+    localStorage.removeItem(SESSION_KEY);
+  }
+
   emit();
 }
 
 // Keep tabs in sync.
-window.addEventListener('storage', (e) => {
-  if (e.key === DB_KEY || e.key === SESSION_KEY) {
-    state = { db: loadDB(), currentUserId: localStorage.getItem(SESSION_KEY) };
+window.addEventListener('storage', (event) => {
+  if (event.key === DB_KEY || event.key === SESSION_KEY) {
+    state = {
+      db: loadDB(),
+      currentUserId: localStorage.getItem(SESSION_KEY),
+    };
     emit();
   }
 });
 
-function subscribe(l: () => void) {
-  listeners.add(l);
-  return () => listeners.delete(l);
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
 }
 
 export function useStore<T>(selector: (s: State) => T): T {
@@ -133,29 +149,13 @@ export function getState() {
 }
 
 export const uid = () =>
-  (crypto.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`);
+  crypto.randomUUID?.() ??
+  `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 
 /* ---------------------------------- auth --------------------------------- */
 
-async function hashPassword(password: string, salt: string): Promise<string> {
-  const data = new TextEncoder().encode(`${salt}:${password}`);
-  if (crypto.subtle) {
-    const buf = await crypto.subtle.digest('SHA-256', data);
-    return Array.from(new Uint8Array(buf))
-      .map((b) => b.toString(16).padStart(2, '0'))
-      .join('');
-  }
-  // Fallback for non-secure contexts: FNV-1a (local demo only).
-  let h = 0x811c9dc5;
-  for (const b of data) {
-    h ^= b;
-    h = Math.imul(h, 0x01000193);
-  }
-  return (h >>> 0).toString(16);
-}
-
-export function toPublic(u: User): PublicUser {
-  const { passHash: _p, salt: _s, ...rest } = u;
+export function toPublic(user: User): PublicUser {
+  const { passHash: _p, salt: _s, ...rest } = user;
   void _p;
   void _s;
   return rest;
@@ -163,14 +163,86 @@ export function toPublic(u: User): PublicUser {
 
 export class AuthError extends Error {
   field?: string;
+
   constructor(message: string, field?: string) {
     super(message);
     this.field = field;
   }
 }
 
-const normEmail = (e: string) => e.trim().toLowerCase();
+const normEmail = (email: string) => email.trim().toLowerCase();
 
+function isValidLevel(value: unknown): value is Level {
+  return ['Beginner', 'Intermediate', 'Advanced'].includes(String(value));
+}
+
+/* --------------------------- Supabase profiles -------------------------- */
+
+// Fetch the profile belonging to the authenticated Supabase user.
+async function fetchUserProfile(authUser: {
+  id: string;
+  email?: string;
+  created_at?: string;
+  user_metadata?: Record<string, unknown>;
+}): Promise<PublicUser> {
+  const metadata = authUser.user_metadata ?? {};
+
+  const { data: profile, error } = await supabase
+    .from('profiles')
+    .select('name, email, level, style, daily_goal')
+    .eq('id', authUser.id)
+    .maybeSingle();
+
+  if (error) {
+    console.error('Unable to fetch user profile:', error.message);
+  }
+
+  const name =
+    profile?.name ??
+    metadata.name ??
+    'Natyam Dancer';
+
+  const levelValue = profile?.level ?? metadata.level;
+
+  const level: Level = isValidLevel(levelValue)
+    ? levelValue
+    : 'Beginner';
+
+  const user: User = {
+    id: authUser.id,
+    name: String(name),
+    email: authUser.email ?? '',
+    passHash: '',
+    salt: '',
+    level,
+    style: String(profile?.style ?? metadata.style ?? 'Kalakshetra'),
+    dailyGoal: Number(
+      profile?.daily_goal ?? metadata.dailyGoal ?? 20
+    ),
+    createdAt: authUser.created_at
+      ? new Date(authUser.created_at).getTime()
+      : Date.now(),
+  };
+
+  const existingUser = state.db.users.find(
+    (u) => u.id === user.id
+  );
+
+  const users = existingUser
+    ? state.db.users.map((u) =>
+        u.id === user.id ? { ...u, ...user } : u
+      )
+    : [...state.db.users, user];
+
+  commit({
+    db: { ...state.db, users },
+    currentUserId: user.id,
+  });
+
+  return toPublic(user);
+}
+
+// Sign up using Supabase Authentication.
 export async function signup(input: {
   name: string;
   email: string;
@@ -179,73 +251,207 @@ export async function signup(input: {
   style: string;
   dailyGoal: number;
 }): Promise<PublicUser> {
-  const email = normEmail(input.email);
-  if (state.db.users.some((u) => u.email === email)) {
-    throw new AuthError('An account with this email already exists. Log in instead.', 'email');
+  const { data, error } = await supabase.auth.signUp({
+    email: normEmail(input.email),
+    password: input.password,
+    options: {
+      data: {
+        name: input.name.trim(),
+        level: input.level,
+        style: input.style,
+        dailyGoal: input.dailyGoal,
+      },
+    },
+  });
+
+  if (error) {
+    throw new AuthError(error.message, 'form');
   }
-  const salt = uid();
-  const user: User = {
-    id: uid(),
-    name: input.name.trim(),
-    email,
-    salt,
-    passHash: await hashPassword(input.password, salt),
-    level: input.level,
-    style: input.style,
-    dailyGoal: input.dailyGoal,
-    createdAt: Date.now(),
-  };
-  commit({ db: { ...state.db, users: [...state.db.users, user] }, currentUserId: user.id });
-  return toPublic(user);
+
+  if (!data.user) {
+    throw new AuthError(
+      'Account creation failed. Please try again.'
+    );
+  }
+
+  // Email confirmation is enabled: no session means verification is pending.
+  if (!data.session) {
+    throw new AuthError(
+      'Your account has been created! Please check your email and verify your account before logging in.',
+      'confirmation'
+    );
+  }
+
+  return await fetchUserProfile(data.user);
 }
 
-export async function login(emailRaw: string, password: string): Promise<PublicUser> {
-  const email = normEmail(emailRaw);
-  const user = state.db.users.find((u) => u.email === email);
-  if (!user) throw new AuthError('No account uses this email. Check the spelling or create an account.', 'email');
-  const hash = await hashPassword(password, user.salt);
-  if (hash !== user.passHash) throw new AuthError('That password is incorrect.', 'password');
-  commit({ ...state, currentUserId: user.id });
-  return toPublic(user);
+// Login using Supabase Authentication.
+export async function login(
+  emailRaw: string,
+  password: string
+): Promise<PublicUser> {
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: normEmail(emailRaw),
+    password,
+  });
+
+  if (error) {
+    throw new AuthError(error.message, 'form');
+  }
+
+  if (!data.user) {
+    throw new AuthError(
+      'Unable to retrieve your account. Please try again.'
+    );
+  }
+
+  return await fetchUserProfile(data.user);
 }
 
-export function logout() {
+// Logout from Supabase and clear the local Natyam session.
+export async function logout() {
+  const { error } = await supabase.auth.signOut();
+
+  if (error) {
+    throw new AuthError(error.message);
+  }
+
   commit({ ...state, currentUserId: null });
 }
 
-export function updateProfile(patch: Partial<Pick<User, 'name' | 'email' | 'level' | 'style' | 'dailyGoal'>>) {
-  const id = state.currentUserId;
-  if (!id) return;
-  if (patch.email) {
-    const email = normEmail(patch.email);
-    if (state.db.users.some((u) => u.email === email && u.id !== id)) {
-      throw new AuthError('Another account already uses this email.', 'email');
-    }
-    patch = { ...patch, email };
+// Restore the existing Natyam store from a Supabase session.
+export async function restoreUserSession() {
+  const { data, error } = await supabase.auth.getSession();
+
+  if (error) {
+    throw new AuthError(error.message);
   }
+
+  if (data.session?.user) {
+    await fetchUserProfile(data.session.user);
+  } else {
+    commit({ ...state, currentUserId: null });
+  }
+}
+
+/* ------------------------------- profiles -------------------------------- */
+
+// Update profile information in Supabase and local application state.
+export async function updateProfile(
+  patch: Partial<
+    Pick<User, 'name' | 'email' | 'level' | 'style' | 'dailyGoal'>
+  >
+) {
+  const id = state.currentUserId;
+
+  if (!id) {
+    throw new AuthError('Please log in again.');
+  }
+
+  const currentUser = state.db.users.find((u) => u.id === id);
+
+  if (!currentUser) {
+    throw new AuthError('User profile not found.');
+  }
+
+  let updatedEmail = currentUser.email;
+
+  // Email changes must go through Supabase Authentication.
+  if (patch.email && normEmail(patch.email) !== currentUser.email) {
+    const { data, error } = await supabase.auth.updateUser({
+      email: normEmail(patch.email),
+    });
+
+    if (error) {
+      throw new AuthError(error.message, 'email');
+    }
+
+    // Supabase may require confirmation before the email changes.
+    updatedEmail = data.user.email ?? currentUser.email;
+  }
+
+  const profileUpdate: {
+    name?: string;
+    level?: Level;
+    style?: string;
+    daily_goal?: number;
+    email?: string;
+  } = {};
+
+  if (patch.name !== undefined) {
+    profileUpdate.name = patch.name;
+  }
+
+  if (patch.level !== undefined) {
+    profileUpdate.level = patch.level;
+  }
+
+  if (patch.style !== undefined) {
+    profileUpdate.style = patch.style;
+  }
+
+  if (patch.dailyGoal !== undefined) {
+    profileUpdate.daily_goal = patch.dailyGoal;
+  }
+
+  if (updatedEmail !== currentUser.email) {
+    profileUpdate.email = updatedEmail;
+  }
+
+  if (Object.keys(profileUpdate).length > 0) {
+    const { error } = await supabase
+      .from('profiles')
+      .update(profileUpdate)
+      .eq('id', id);
+
+    if (error) {
+      throw new AuthError(error.message);
+    }
+  }
+
+  const localPatch = {
+    ...patch,
+    email: updatedEmail,
+  };
+
   commit({
     ...state,
-    db: { ...state.db, users: state.db.users.map((u) => (u.id === id ? { ...u, ...patch } : u)) },
+    db: {
+      ...state.db,
+      users: state.db.users.map((u) =>
+        u.id === id ? { ...u, ...localPatch } : u
+      ),
+    },
   });
 }
 
-export async function changePassword(current: string, next: string) {
-  const user = state.db.users.find((u) => u.id === state.currentUserId);
-  if (!user) return;
-  if ((await hashPassword(current, user.salt)) !== user.passHash) {
-    throw new AuthError('Your current password is incorrect.', 'current');
+export async function changePassword(
+  current: string,
+  next: string
+) {
+  const { data, error } = await supabase.auth.getSession();
+
+  if (error || !data.session) {
+    throw new AuthError('Please log in again.');
   }
-  const salt = uid();
-  const passHash = await hashPassword(next, salt);
-  commit({
-    ...state,
-    db: { ...state.db, users: state.db.users.map((u) => (u.id === user.id ? { ...u, salt, passHash } : u)) },
+
+  const { error: updateError } = await supabase.auth.updateUser({
+    password: next,
   });
+
+  if (updateError) {
+    throw new AuthError(updateError.message, 'current');
+  }
+
+  void current;
 }
+
+/* ------------------------------ current user ----------------------------- */
 
 export function useCurrentUser(): PublicUser | null {
-  const user = useStore((s) => s.db.users.find((u) => u.id === s.currentUserId) ?? null);
-  return user;
+  return useStore(
+    (s) => s.db.users.find((u) => u.id === s.currentUserId) ?? null
+  );
 }
 
 /* ------------------------------- sessions -------------------------------- */
@@ -253,91 +459,220 @@ export function useCurrentUser(): PublicUser | null {
 const EMPTY_SESSIONS: PracticeSession[] = [];
 const EMPTY_COMBOS: Combination[] = [];
 
-let sessCache: { src: PracticeSession[]; uid: string | null; out: PracticeSession[] } | null = null;
+let sessCache: {
+  src: PracticeSession[];
+  uid: string | null;
+  out: PracticeSession[];
+} | null = null;
+
 export function useSessions(): PracticeSession[] {
   return useStore((s) => {
     if (!s.currentUserId) return EMPTY_SESSIONS;
-    if (sessCache && sessCache.src === s.db.sessions && sessCache.uid === s.currentUserId) return sessCache.out;
-    const out = s.db.sessions.filter((x) => x.userId === s.currentUserId).sort((a, b) => b.at - a.at);
-    sessCache = { src: s.db.sessions, uid: s.currentUserId, out };
+
+    if (
+      sessCache &&
+      sessCache.src === s.db.sessions &&
+      sessCache.uid === s.currentUserId
+    ) {
+      return sessCache.out;
+    }
+
+    const out = s.db.sessions
+      .filter((x) => x.userId === s.currentUserId)
+      .sort((a, b) => b.at - a.at);
+
+    sessCache = {
+      src: s.db.sessions,
+      uid: s.currentUserId,
+      out,
+    };
+
     return out;
   });
 }
 
-export function logSession(input: Omit<PracticeSession, 'id' | 'userId' | 'at'> & { at?: number }) {
+export function logSession(
+  input: Omit<PracticeSession, 'id' | 'userId' | 'at'> & {
+    at?: number;
+  }
+) {
   const userId = state.currentUserId;
   if (!userId) return null;
-  const session: PracticeSession = { ...input, id: uid(), userId, at: input.at ?? Date.now() };
-  commit({ ...state, db: { ...state.db, sessions: [...state.db.sessions, session] } });
+
+  const session: PracticeSession = {
+    ...input,
+    id: uid(),
+    userId,
+    at: input.at ?? Date.now(),
+  };
+
+  commit({
+    ...state,
+    db: {
+      ...state.db,
+      sessions: [...state.db.sessions, session],
+    },
+  });
+
   return session;
 }
 
 export function deleteSession(id: string) {
-  commit({ ...state, db: { ...state.db, sessions: state.db.sessions.filter((s) => s.id !== id) } });
+  commit({
+    ...state,
+    db: {
+      ...state.db,
+      sessions: state.db.sessions.filter((s) => s.id !== id),
+    },
+  });
 }
 
 /* ----------------------------- combinations ------------------------------ */
 
-let comboCache: { src: Combination[]; uid: string | null; out: Combination[] } | null = null;
+let comboCache: {
+  src: Combination[];
+  uid: string | null;
+  out: Combination[];
+} | null = null;
+
 export function useCombos(): Combination[] {
   return useStore((s) => {
     if (!s.currentUserId) return EMPTY_COMBOS;
-    if (comboCache && comboCache.src === s.db.combos && comboCache.uid === s.currentUserId) return comboCache.out;
-    const out = s.db.combos.filter((x) => x.userId === s.currentUserId).sort((a, b) => b.updatedAt - a.updatedAt);
-    comboCache = { src: s.db.combos, uid: s.currentUserId, out };
+
+    if (
+      comboCache &&
+      comboCache.src === s.db.combos &&
+      comboCache.uid === s.currentUserId
+    ) {
+      return comboCache.out;
+    }
+
+    const out = s.db.combos
+      .filter((x) => x.userId === s.currentUserId)
+      .sort((a, b) => b.updatedAt - a.updatedAt);
+
+    comboCache = {
+      src: s.db.combos,
+      uid: s.currentUserId,
+      out,
+    };
+
     return out;
   });
 }
 
-export function saveCombo(input: Omit<Combination, 'userId' | 'createdAt' | 'updatedAt' | 'id'> & { id?: string }): Combination | null {
+export function saveCombo(
+  input: Omit<
+    Combination,
+    'userId' | 'createdAt' | 'updatedAt' | 'id'
+  > & { id?: string }
+): Combination | null {
   const userId = state.currentUserId;
   if (!userId) return null;
+
   const now = Date.now();
-  const existing = input.id ? state.db.combos.find((c) => c.id === input.id && c.userId === userId) : undefined;
+
+  const existing = input.id
+    ? state.db.combos.find(
+        (c) => c.id === input.id && c.userId === userId
+      )
+    : undefined;
+
   const combo: Combination = existing
-    ? { ...existing, ...input, id: existing.id, userId, updatedAt: now }
-    : { ...input, id: uid(), userId, createdAt: now, updatedAt: now };
+    ? {
+        ...existing,
+        ...input,
+        id: existing.id,
+        userId,
+        updatedAt: now,
+      }
+    : {
+        ...input,
+        id: uid(),
+        userId,
+        createdAt: now,
+        updatedAt: now,
+      };
+
   const combos = existing
-    ? state.db.combos.map((c) => (c.id === combo.id ? combo : c))
+    ? state.db.combos.map((c) =>
+        c.id === combo.id ? combo : c
+      )
     : [...state.db.combos, combo];
-  commit({ ...state, db: { ...state.db, combos } });
+
+  commit({
+    ...state,
+    db: { ...state.db, combos },
+  });
+
   return combo;
 }
 
 export function deleteCombo(id: string) {
-  commit({ ...state, db: { ...state.db, combos: state.db.combos.filter((c) => c.id !== id) } });
+  commit({
+    ...state,
+    db: {
+      ...state.db,
+      combos: state.db.combos.filter((c) => c.id !== id),
+    },
+  });
 }
 
 /* ------------------------------- demo seed ------------------------------- */
 
-export async function loginDemo(seed: (userId: string) => { sessions: Omit<PracticeSession, 'id' | 'userId'>[]; combos: Omit<Combination, 'id' | 'userId'>[] }) {
+export async function loginDemo(
+  seed: (userId: string) => {
+    sessions: Omit<PracticeSession, 'id' | 'userId'>[];
+    combos: Omit<Combination, 'id' | 'userId'>[];
+  }
+) {
   const email = 'demo@natyam.dance';
   const existing = state.db.users.find((u) => u.email === email);
+
   if (existing) {
     commit({ ...state, currentUserId: existing.id });
     return toPublic(existing);
   }
-  const salt = uid();
+
+  const demoId = uid();
+
   const user: User = {
-    id: uid(),
+    id: demoId,
     name: 'Ananya Krishnan',
     email,
-    salt,
-    passHash: await hashPassword('natyam123', salt),
+    salt: '',
+    passHash: '',
     level: 'Intermediate',
     style: 'Kalakshetra',
     dailyGoal: 20,
     createdAt: Date.now() - 1000 * 60 * 60 * 24 * 46,
   };
+
   const data = seed(user.id);
+
   commit({
     db: {
       ...state.db,
       users: [...state.db.users, user],
-      sessions: [...state.db.sessions, ...data.sessions.map((s) => ({ ...s, id: uid(), userId: user.id }))],
-      combos: [...state.db.combos, ...data.combos.map((c) => ({ ...c, id: uid(), userId: user.id }))],
+      sessions: [
+        ...state.db.sessions,
+        ...data.sessions.map((s) => ({
+          ...s,
+          id: uid(),
+          userId: user.id,
+        })),
+      ],
+      combos: [
+        ...state.db.combos,
+        ...data.combos.map((c) => ({
+          ...c,
+          id: uid(),
+          userId: user.id,
+        })),
+      ],
     },
     currentUserId: user.id,
   });
+
   return toPublic(user);
 }

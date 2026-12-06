@@ -288,7 +288,7 @@ export default function Dashboard() {
 
         <article className="song-pick panel">
           <h2>From the song explorer</h2>
-          <p className={`song-pick-line script-${song.language}`}>{song.sections[0]?.lines[0]?.original}</p>
+          <p className="song-pick-line">{song.sections[0]?.lines[0]?.transliteration}</p>
           <h3>{song.title}</h3>
           <p className="song-pick-meta">
             {song.composer}, raga {song.raga}, {song.tala}

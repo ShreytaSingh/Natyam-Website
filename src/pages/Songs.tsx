@@ -2,7 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { songLanguages, songs, type Song, type SongLanguage } from '../data/songs';
 import { IconSearch } from '../components/Icons';
-import { norm, scriptGlyph } from '../lib/text';
+import { norm } from '../lib/text';
 import './Songs.css';
 
 
@@ -72,7 +72,7 @@ export default function Songs() {
       }
       const line = song.sections
         .flatMap((s) => s.lines)
-        .find((l) => norm(`${l.transliteration} ${l.meaning} ${l.original} ${l.words.map((w) => w.meaning).join(' ')}`).includes(q));
+        .find((l) => norm(`${l.transliteration} ${l.meaning} ${l.words.map((w) => w.meaning).join(' ')}`).includes(q));
       if (line) out.push({ song, field: 'lyric', line });
     }
     return out;
@@ -84,13 +84,11 @@ export default function Songs() {
     <div className="page songs">
       <header className="page-head">
         <div>
-          <p className="kicker">
-            <span className="tamil">பாடல்</span>
-          </p>
+          <p className="kicker">Repertoire</p>
           <h1>Song explorer</h1>
           <p className="lede">
-            Before you can express a song, you need to know what every word means. Read each composition in its own script,
-            word by word and line by line, with notes on the bhava to bring to it.
+            Before you can express a song, you need to know what every word means. Read each composition in
+            transliteration, word by word and line by line, with notes on the bhava to bring to it.
           </p>
         </div>
       </header>
@@ -111,14 +109,12 @@ export default function Songs() {
         </label>
         <div className="lang-filter" role="group" aria-label="Filter by language">
           <button className="lang-btn" aria-pressed={lang === 'All'} onClick={() => setParam('lang', 'All')}>
-            <span className="lang-glyph">✦</span>
             <span>
               All <small>{songs.length}</small>
             </span>
           </button>
           {songLanguages.map((l) => (
             <button key={l} className="lang-btn" aria-pressed={lang === l} onClick={() => setParam('lang', l)}>
-              <span className={`lang-glyph script-${l}`}>{scriptGlyph[l]}</span>
               <span>
                 {l} <small>{langCount(l)}</small>
               </span>
@@ -161,12 +157,14 @@ export default function Songs() {
             return (
               <li key={song.id}>
                 <Link to={`/songs/${song.id}${q ? `?q=${encodeURIComponent(query.trim())}` : ''}`} className="song-row">
-                  <span className={`song-glyph script-${song.language}`} aria-hidden>
-                    {scriptGlyph[song.language]}
-                  </span>
                   <div className="song-main">
-                    <p className={`song-orig script-${song.language}`}>{first?.original}</p>
+                    <p className="song-orig">{song.language}</p>
                     <h2>{highlight(song.title, q)}</h2>
+                    {first?.transliteration && (
+                      <p className="song-hit">
+                        {highlight(first.transliteration, q)}
+                      </p>
+                    )}
                     <p className="song-by">
                       {highlight(song.composer, q)} <span>({song.composerEra})</span>
                     </p>
