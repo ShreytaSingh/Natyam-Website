@@ -4,6 +4,7 @@ import Mandala from '../components/Mandala';
 import { IconCheck, IconPause, IconPlay, IconReset, IconSave, IconStop } from '../components/Icons';
 import { LevelBadge, Modal, PetalShower, Stepper, TempoControl } from '../components/ui';
 import { SoundControls } from '../components/SoundControls';
+import { RecordedAudioPlayer } from '../components/RecordedAudioPlayer';
 import { useSoundPrefs } from '../lib/sound';
 import { engine, KALAM_SUBDIVISION, patternSource } from '../lib/audio';
 import { logSession, useCurrentUser, type Kalam, type Level } from '../lib/store';
@@ -274,7 +275,10 @@ export default function Practice() {
                     onClick={() => chooseAdavu(a.id)}
                     disabled={running && a.id !== adavuId}
                   >
-                    <span className="ap-name">{a.name}</span>
+                    <span className="ap-name">
+                      {a.name}
+                      {a.audioUrl && <span className="ap-audio" title="Includes recorded audio">Audio</span>}
+                    </span>
                     <span className="ap-bols">{a.bols.slice(0, 8).join(' ')}{a.bols.length > 8 ? ' …' : ''}</span>
                   </button>
                 </li>
@@ -382,6 +386,21 @@ export default function Practice() {
 
         {/* ------------------------------- guide -------------------------------- */}
         <aside className="pr-panel pr-guide" aria-label="How to dance it">
+          {adavu.audioUrl && (
+            <div className="guide-recording">
+              <h2 className="pr-label">Recorded audio</h2>
+              <RecordedAudioPlayer
+                src={adavu.audioUrl}
+                label={adavu.audioLabel}
+                dark
+                onPlay={() => {
+                  if (status === 'playing' || status === 'countin') {
+                    pause();
+                  }
+                }}
+              />
+            </div>
+          )}
           <h2 className="pr-label">Solkattu</h2>
           <ol className={`bol-line ${adavu.bols.length > 8 ? 'long' : ''}`}>
             {adavu.bols.map((b, i) => (

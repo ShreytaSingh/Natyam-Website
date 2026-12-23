@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { adavuById, adavus, families, familyById, levelInfo, levels, type Adavu } from '../data/adavus';
+import { adavuById, adavus, extraRecordings, families, familyById, levelInfo, levels, type Adavu } from '../data/adavus';
 import { engine, patternSource } from '../lib/audio';
 import type { Level } from '../lib/store';
 import { LevelBadge, Modal } from '../components/ui';
+import { RecordedAudioPlayer } from '../components/RecordedAudioPlayer';
 import { IconLayers, IconPause, IconPlay, IconSearch } from '../components/Icons';
 import './AdavuLibrary.css';
 
@@ -136,9 +137,16 @@ export default function AdavuLibrary() {
                       {a.variation}
                     </button>
                     <div className="var-body">
-                      <button className="var-title" onClick={() => open(a)}>
-                        {a.name}
-                      </button>
+                      <div className="var-title-row">
+                        <button className="var-title" onClick={() => open(a)}>
+                          {a.name}
+                        </button>
+                        {a.audioUrl && (
+                          <button type="button" className="audio-pill" onClick={() => open(a)} title="Open recorded audio">
+                            Recorded audio
+                          </button>
+                        )}
+                      </div>
                       <p>{a.summary}</p>
                       <BolCells bols={a.bols} active={isPrev ? preview.idx : -1} />
                     </div>
@@ -158,14 +166,42 @@ export default function AdavuLibrary() {
         ))}
       </div>
 
+      <section className="extra-recordings" aria-labelledby="extra-rec-heading">
+        <div className="extra-rec-head">
+          <h2 id="extra-rec-heading">Additional practice recordings</h2>
+          <p className="lede">
+            Nadai, korvai and set recordings bundled for rhythm practice. Adjust playback speed or loop any track.
+          </p>
+        </div>
+        <div className="extra-rec-grid">
+          {extraRecordings.map((rec) => (
+            <article key={rec.id} className="extra-rec-card">
+              <div className="extra-rec-meta">
+                <span className="extra-rec-cat">{rec.category}</span>
+                <span className="extra-rec-dur">{rec.duration}</span>
+              </div>
+              <h3>{rec.title}</h3>
+              <p>{rec.note}</p>
+              <RecordedAudioPlayer
+                src={rec.audioUrl}
+                onPlay={() => {
+                  engine.stop();
+                  setPreview(null);
+                }}
+              />
+            </article>
+          ))}
+        </div>
+      </section>
+
       <Modal open={!!detail} onClose={() => open(null)} title={detail?.name ?? 'Adavu'} side>
-        {detail && <AdavuDetail adavu={detail} />}
+        {detail && <AdavuDetail adavu={detail} onPlayAudio={() => { engine.stop(); setPreview(null); }} />}
       </Modal>
     </div>
   );
 }
 
-function AdavuDetail({ adavu }: { adavu: Adavu }) {
+function AdavuDetail({ adavu, onPlayAudio }: { adavu: Adavu; onPlayAudio: () => void }) {
   const fam = familyById(adavu.familyId);
   const siblings = adavus.filter((a) => a.familyId === fam.id && a.id !== adavu.id);
   return (
@@ -177,6 +213,12 @@ function AdavuDetail({ adavu }: { adavu: Adavu }) {
         <span className="ad-count">{adavu.bols.length} counts per round</span>
       </div>
       <p className="ad-summary">{adavu.summary}</p>
+      {adavu.audioUrl && (
+        <>
+          <h3>Recorded audio</h3>
+          <RecordedAudioPlayer src={adavu.audioUrl} label={adavu.audioLabel} onPlay={onPlayAudio} />
+        </>
+      )}
       <h3>Solkattu</h3>
       <BolCells bols={adavu.bols} active={-1} />
       <h3>Steps</h3>

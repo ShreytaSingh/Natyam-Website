@@ -21,6 +21,17 @@ export interface Adavu {
   summary: string;
   steps: string[]; // teaching cues, roughly one per half-cycle
   focus: string;
+  audioUrl?: string; // optional recorded audio file under /audio
+  audioLabel?: string;
+}
+
+export interface PracticeRecording {
+  id: string;
+  title: string;
+  category: string;
+  duration: string;
+  audioUrl: string;
+  note: string;
 }
 
 export const levels: Level[] = ['Beginner', 'Intermediate', 'Advanced'];
@@ -159,6 +170,7 @@ const A = (
   summary: string,
   steps: string[],
   focus: string,
+  audio?: { url: string; label?: string },
 ): Adavu => {
   const fam = families.find((f) => f.id === familyId)!;
   return {
@@ -171,28 +183,36 @@ const A = (
     summary,
     steps,
     focus,
+    ...(audio ? { audioUrl: audio.url, audioLabel: audio.label } : {}),
   };
 };
 
 export const adavus: Adavu[] = [
   // Tatta
-  A('tatta', 1, 'Tai Ya Tai Hi Tai Ya Tai Hi', 'Alternating right and left flat-foot strikes, one per syllable.', ['Tai: strike the right foot flat', 'Ya: strike the left', 'Tai: right again', 'Hi: left, keep the knees out'], 'Even sound from both feet'),
-  A('tatta', 2, 'Tai Tai Tai Hi Tai Tai Tai Hi', 'Three strikes on one side, a soft release, then repeat on the other.', ['Tai Tai Tai: right, left, right', 'Hi: pause on the right, weight centred', 'Repeat starting with the left'], 'Do not rise between strikes'),
+  A('tatta', 1, 'Tai Ya Tai Hi Tai Ya Tai Hi', 'Alternating right and left flat-foot strikes, one per syllable.', ['Tai: strike the right foot flat', 'Ya: strike the left', 'Tai: right again', 'Hi: left, keep the knees out'], 'Even sound from both feet', { url: '/audio/tatta-adavu-1.m4a', label: 'Tatta adavu 1st' }),
+  A('tatta', 2, 'Tai Tai Tai Hi Tai Tai Tai Hi', 'Three strikes on one side, a soft release, then repeat on the other.', ['Tai Tai Tai: right, left, right', 'Hi: pause on the right, weight centred', 'Repeat starting with the left'], 'Do not rise between strikes', { url: '/audio/tatta-adavu-2.m4a', label: 'Tatta adavu 2nd' }),
   A('tatta', 3, 'Tai Ya Tai Hi Tai Tai Tai Hi', 'Combines the first two patterns into a call-and-answer phrase.', ['Tai Ya Tai Hi: alternate', 'Tai Tai Tai Hi: triple on the other side'], 'Smooth change between patterns'),
   A('tatta', 4, 'Tai Tai Tat Tat Tai Tai Tam -', 'Accented double strikes building to a held finish.', ['Tai Tai: heavy right, left', 'Tat Tat: quicker, lighter', 'Tai Tai Tam: finish with weight on both feet', 'Rest: hold the aramandi'], 'Contrast heavy and light strikes'),
   // Natta
-  A('natta', 1, 'Tai Ya Tai Hi Tai Ya Tai Hi', 'Strike, then stretch the heel to the side and draw it back.', ['Tai Ya: right foot strikes', 'Tai Hi: right heel stretches to the side', 'Repeat to the left'], 'Straight extended leg, open hip'),
+  A('natta', 1, 'Tai Ya Tai Hi Tai Ya Tai Hi', 'Strike, then stretch the heel to the side and draw it back.', ['Tai Ya: right foot strikes', 'Tai Hi: right heel stretches to the side', 'Repeat to the left'], 'Straight extended leg, open hip', { url: '/audio/natta-adavu-1.m4a', label: 'Natta adavu 1st' }),
   A('natta', 2, 'Tai Hi Tai Hi Tai Hi Tai Hi', 'Heel stretch on every Tai, arms opening to Tripataka with the leg.', ['Tai: stretch right heel and right arm', 'Hi: draw back to aramandi', 'Alternate sides'], 'Arm and leg reach together'),
-  A('natta', 3, 'Tai Ya Tai Hi Ya Tai Tai Hi', 'Diagonal heel extensions with the gaze following the hand.', ['Tai Ya: stretch to the front diagonal', 'Tai Hi: return and strike', 'Ya Tai Tai Hi: repeat on the other diagonal'], 'Eyes follow the hand'),
+  A('natta', 3, 'Tai Ya Tai Hi Ya Tai Tai Hi', 'Diagonal heel extensions with the gaze following the hand.', ['Tai Ya: stretch to the front diagonal', 'Tai Hi: return and strike', 'Ya Tai Tai Hi: repeat on the other diagonal'], 'Eyes follow the hand', { url: '/audio/natta-adavu-3.m4a', label: 'Natta adavu 3rd' }),
+  A('natta', 8, 'Tai Yum Tat Ta Tai Yum Ta Ha', 'Extended eighth Natta variation with full recorded accompaniment.', ['Follow the recorded solkattu phrasing in aramandi', 'Keep heel extensions crisp and torso square', 'Repeat evenly on both sides'], 'Crisp heel work across the full cycle', { url: '/audio/natta-adavu-8.m4a', label: 'Natta adavu 8th' }),
   // Mettu
-  A('mettu', 1, 'Tai Ya Tai Hi Tai Ya Tai Hi', 'Rise on the toes and drop the heels alternately in aramandi.', ['Tai: rise on the right toes', 'Ya: drop the right heel', 'Tai Hi: left side'], 'Clear heel sound'),
+  A('mettu', 1, 'Tai Ya Tai Hi Tai Ya Tai Hi', 'Rise on the toes and drop the heels alternately in aramandi.', ['Tai: rise on the right toes', 'Ya: drop the right heel', 'Tai Hi: left side'], 'Clear heel sound', { url: '/audio/metta-adavu-1.m4a', label: 'Metta adavu 1st' }),
   A('mettu', 2, 'Tai Hat Tai Hi Tai Hat Tai Hi', 'Both heels rise together, then strike in alternation.', ['Tai: rise on both toes', 'Hat: drop both heels', 'Tai Hi: right heel, left heel'], 'Stay low while rising'),
+  A('mettu', 6, 'Tai Hat Tai Hi Tai Ya Tai Hi', 'Sixth Metta variation practised with the included audio recording.', ['Rise onto the balls of the feet without bobbing the head', 'Follow the tempo and accents in the recording', 'Keep ankles controlled on every heel drop'], 'Steady height and clean heel drops', { url: '/audio/metta-adavu-6.m4a', label: 'Metta adavu 6th' }),
   // Kuditta Mettu
-  A('kuditta-mettu', 1, 'Tai Hat Tai Hi Tai Hat Tai Hi', 'Jump onto the toes, then strike the heels right and left.', ['Tai: jump, land on the toes', 'Hat: heels down together', 'Tai Hi: right heel, left heel'], 'Land quietly, strike loudly'),
+  A('kuditta-mettu', 1, 'Tai Hat Tai Hi Tai Hat Tai Hi', 'Jump onto the toes, then strike the heels right and left.', ['Tai: jump, land on the toes', 'Hat: heels down together', 'Tai Hi: right heel, left heel'], 'Land quietly, strike loudly', { url: '/audio/kuditta-metta-adavu.m4a', label: 'Kuditta Metta adavu' }),
   A('kuditta-mettu', 2, 'Tai Hat Tai Hi Tai Tai Tat Ta', 'Jump-and-strike followed by a quick running finish.', ['Tai Hat Tai Hi: jump and heels', 'Tai Tai Tat Ta: quick alternating strikes'], 'Keep the jump vertical'),
   A('kuditta-mettu', 3, 'Tai Hat Tai Hi Tai Hat Tai Hi Ta Ka Dhi Mi Ta Ka Jha Nu', 'A sixteen-count version with a closing korvai.', ['Two rounds of the jump-and-heel pattern', 'Ta Ka Dhi Mi: strike in place', 'Ta Ka Jha Nu: finish to the front'], 'Stamina across two cycles'),
+  {
+    ...A('kuditta-mettu', 4, 'Tai Hat Tai Hi Tai Hat Tai Hi', 'Tatta Kuditta Mettu sequence pairing flat strikes with springing jumps and heel drops.', ['Begin with grounded flat-foot strikes in aramandi', 'Transition smoothly into the jump and heel drops', 'Follow the full recorded sequence to keep pace'], 'Transition between flat strikes and jumps', { url: '/audio/tatta-kuditta-metta-adavu.m4a', label: 'Tatta kuditta Metta adavu' }),
+    id: 'kuditta-mettu-tatta',
+    name: 'Tatta Kuditta Mettu',
+  },
   // Visharu
-  A('visharu', 1, 'Tai Yum Tat Tat Tai Yum Ta Ha', 'Arms sweep in an arc as the foot slides out and back.', ['Tai Yum: sweep both arms to the right', 'Tat Tat: two strikes in place', 'Tai Yum Ta Ha: sweep to the left and close'], 'Torso stays square'),
+  A('visharu', 1, 'Tai Yum Tat Tat Tai Yum Ta Ha', 'Arms sweep in an arc as the foot slides out and back.', ['Tai Yum: sweep both arms to the right', 'Tat Tat: two strikes in place', 'Tai Yum Ta Ha: sweep to the left and close'], 'Torso stays square', { url: '/audio/vishnu-1.m4a', label: 'Vishnu 1' }),
   A('visharu', 2, 'Tai Yum Tat Tat Tai Yum Ta Ha Dhit Tai Ta Ha Dhit Tai Ta Ha', 'Sweeps followed by a travelling extension across sixteen counts.', ['Two sweeps as in Visharu 1', 'Dhit Tai Ta Ha: travel to the right', 'Repeat to the left'], 'Clean diagonals'),
   // Kuditta Nattal
   A('kuditta-nattal', 1, 'Tat Tai Ta Ha Dhit Tai Ta Ha', 'Jump in aramandi, then extend the heel diagonally.', ['Tat Tai: jump in aramandi', 'Ta Ha: right heel to the front diagonal', 'Dhit Tai Ta Ha: repeat on the left'], 'Firm heel plant'),
@@ -219,3 +239,39 @@ export const familyById = (id: string) => families.find((f) => f.id === id)!;
 export const adiTalaKriya = ['Clap', 'Little finger', 'Ring finger', 'Middle finger', 'Clap', 'Wave', 'Clap', 'Wave'];
 
 export const bharatanatyamStyles = ['Kalakshetra', 'Pandanallur', 'Vazhuvoor', 'Thanjavur', 'Mysore', 'Melattur', 'Other / not sure'];
+
+/** Additional practice recordings (nadai, korvai, and extra sets) bundled in /public/audio. */
+export const extraRecordings: PracticeRecording[] = [
+  {
+    id: 'chatushra',
+    title: 'Chatushra',
+    category: 'Nadai / Gati',
+    duration: '0:49',
+    audioUrl: '/audio/chatushra.m4a',
+    note: 'Four-beat subdivision (Ta Ka Dhi Mi) practice track.',
+  },
+  {
+    id: 'tishra',
+    title: 'Tishra',
+    category: 'Nadai / Gati',
+    duration: '0:38',
+    audioUrl: '/audio/tishra.m4a',
+    note: 'Three-beat subdivision (Ta Ki Ta) practice track.',
+  },
+  {
+    id: 'gina-tom-2nd-set',
+    title: 'Gina Tom (2nd Set)',
+    category: 'Teermanam / Korvai',
+    duration: '2:14',
+    audioUrl: '/audio/gina-tom-2nd-set.m4a',
+    note: 'Recorded second set for Gina Tom rhythmic practice.',
+  },
+  {
+    id: 'new-recording-3rd',
+    title: 'Adavu Recording 3',
+    category: 'Practice Audio',
+    duration: '1:35',
+    audioUrl: '/audio/new-recording-3rd.m4a',
+    note: 'Additional recorded practice track (original file: New Recording 3rd.m4a).',
+  },
+];
