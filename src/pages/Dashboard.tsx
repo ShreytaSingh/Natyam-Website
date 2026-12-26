@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { useCombos, useCurrentUser, useSessions } from '../lib/store';
 import { comboCounts, computeStats, estimateSeconds, formatDuration, relativeDay } from '../lib/stats';
 import { firstName, greeting } from '../lib/text';
-import { adavuById, adavus, familyById } from '../data/adavus';
+import { adavuById, adavus } from '../data/adavus';
 import { songs } from '../data/songs';
 import { LevelBadge } from '../components/ui';
 import { IconBook, IconClock, IconFlame, IconLayers, IconMusic, IconPlay, IconRight, IconSpark } from '../components/Icons';
@@ -86,7 +86,6 @@ export default function Dashboard() {
   const dayIndex = Math.floor(today.getTime() / 86_400_000);
   const pool = adavus.filter((a) => a.level === user.level);
   const suggestion = pool[dayIndex % pool.length];
-  const sFamily = familyById(suggestion.familyId);
   const song = songs[dayIndex % songs.length];
 
   let resume: { title: string; detail: string[]; to: string; kind: string; bols: string[] } | null = null;
@@ -239,7 +238,6 @@ export default function Dashboard() {
         <article className="today panel">
           <h2>Adavu of the day</h2>
           <div className="today-body">
-            <p className="tamil today-tamil">{sFamily.tamil}</p>
             <h3>{suggestion.name}</h3>
             <LevelBadge level={suggestion.level} />
             <p>{suggestion.summary}</p>

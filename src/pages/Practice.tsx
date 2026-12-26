@@ -331,7 +331,7 @@ export default function Practice() {
           <header className="stage-head">
             <div>
               <p className="stage-family">
-                <span className="tamil">{family.tamil}</span> {family.meaning}
+                {family.meaning}
               </p>
               <h1>{adavu.name}</h1>
             </div>

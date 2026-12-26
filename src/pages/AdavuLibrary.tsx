@@ -49,7 +49,7 @@ export default function AdavuLibrary() {
         if (level !== 'All' && a.level !== level) return false;
         if (!q) return true;
         const fam = familyById(a.familyId);
-        return [a.name, fam.name, fam.meaning, a.summary, a.bols.join(' '), fam.tamil].join(' ').toLowerCase().includes(q);
+        return [a.name, fam.name, fam.meaning, a.summary, a.bols.join(' ')].join(' ').toLowerCase().includes(q);
       }),
     [level, q],
   );
@@ -122,7 +122,6 @@ export default function AdavuLibrary() {
         {grouped.map(({ family, items }) => (
           <section key={family.id} className={`family lvl-${family.level}`} aria-labelledby={`fam-${family.id}`}>
             <div className="family-intro">
-              <p className="family-tamil tamil">{family.tamil}</p>
               <h2 id={`fam-${family.id}`}>{family.name}</h2>
               <p className="family-meaning">{family.meaning}</p>
               <LevelBadge level={family.level} />
@@ -206,7 +205,6 @@ function AdavuDetail({ adavu, onPlayAudio }: { adavu: Adavu; onPlayAudio: () => 
   const siblings = adavus.filter((a) => a.familyId === fam.id && a.id !== adavu.id);
   return (
     <article className="adavu-detail">
-      <p className="family-tamil tamil">{fam.tamil}</p>
       <h2>{adavu.name}</h2>
       <div className="ad-tags">
         <LevelBadge level={adavu.level} />

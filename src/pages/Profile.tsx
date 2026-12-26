@@ -16,7 +16,7 @@ import { comboCounts, computeStats, estimateSeconds, formatDuration, heatmap } f
 import { initials } from '../lib/text';
 import { kalamInfo } from '../lib/tempo';
 import { useToast } from '../lib/toast';
-import { bharatanatyamStyles, levelInfo, levels } from '../data/adavus';
+import { levelInfo, levels } from '../data/adavus';
 import { ConfirmButton, LevelBadge, Modal } from '../components/ui';
 import { IconCheck, IconEdit, IconLogout, IconPlay, IconTrash } from '../components/Icons';
 import './Profile.css';
@@ -94,7 +94,7 @@ function EditProfile({ onDone }: { onDone: () => void }) {
   const [name, setName] = useState(user.name);
   const [email, setEmail] = useState(user.email);
   const [level, setLevel] = useState<Level>(user.level);
-  const [style, setStyle] = useState(user.style);
+  const style = 'Kalakshetra';
   const [goal, setGoal] = useState(user.dailyGoal);
   const [cur, setCur] = useState('');
   const [pw, setPw] = useState('');
@@ -148,14 +148,7 @@ function EditProfile({ onDone }: { onDone: () => void }) {
         <small className="field-hint">{levelInfo[level].blurb}</small>
       </div>
       <div className="edit-row">
-        <label className="field">
-          <span>Bani (style)</span>
-          <select className="input" value={style} onChange={(e) => setStyle(e.target.value)}>
-            {bharatanatyamStyles.map((s) => (
-              <option key={s}>{s}</option>
-            ))}
-          </select>
-        </label>
+      
         <label className="field">
           <span>Daily goal</span>
           <select className="input" value={goal} onChange={(e) => setGoal(Number(e.target.value))}>
@@ -230,7 +223,7 @@ export default function Profile() {
             <li>
               <LevelBadge level={user.level} />
             </li>
-            <li>{user.style} bani</li>
+            <li>Kalakshetra style</li>
             <li>{user.dailyGoal}-minute daily goal</li>
             <li>Dancing with Natyam since {memberSince}</li>
           </ul>

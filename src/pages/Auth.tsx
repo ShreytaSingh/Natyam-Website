@@ -16,7 +16,7 @@ import {
 import { supabase } from '../lib/supabase';
 
 import { demoSeed } from '../lib/stats';
-import { bharatanatyamStyles, levelInfo, levels } from '../data/adavus';
+import { levelInfo, levels } from '../data/adavus';
 import { IconEye } from '../components/Icons';
 
 import './Auth.css';
@@ -371,7 +371,7 @@ export function Signup() {
   const [confirm, setConfirm] = useState('');
 
   const [level, setLevel] = useState<Level>('Beginner');
-  const [style, setStyle] = useState(bharatanatyamStyles[0]);
+  const style = 'Kalakshetra';
   const [goal, setGoal] = useState(20);
 
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -562,10 +562,6 @@ export function Signup() {
 
                 <strong>{l}</strong>
 
-                <small className="tamil">
-                  {levelInfo[l].tamil}
-                </small>
-
                 <span>{levelInfo[l].blurb}</span>
               </label>
             ))}
@@ -573,20 +569,7 @@ export function Signup() {
         </fieldset>
 
         <div className="auth-grid">
-          <label className="field">
-            <span>Bani (style)</span>
-
-            <select
-              className="input"
-              value={style}
-              onChange={(e) => setStyle(e.target.value)}
-            >
-              {bharatanatyamStyles.map((s) => (
-                <option key={s}>{s}</option>
-              ))}
-            </select>
-          </label>
-
+          
           <label className="field">
             <span>Daily practice goal</span>
 

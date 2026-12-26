@@ -1,386 +1,535 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import Mandala from './Mandala';
-import { IconCheck, IconClose, IconMinus, IconPause, IconPlay, IconPlus, IconReset, IconStop } from './Icons';
-import { PetalShower } from './ui';
-import { SoundControls } from './SoundControls';
-import { useSoundPrefs } from '../lib/sound';
-import { engine, KALAM_SUBDIVISION, type RhythmEvent } from '../lib/audio';
-import { logSession, type ComboStep, type Kalam, type Level } from '../lib/store';
-import { clampTempo, kalamInfo } from '../lib/tempo';
-import { formatClock, formatDuration } from '../lib/stats';
-import { adavuById, adiTalaKriya, levels } from '../data/adavus';
-import { useToast } from '../lib/toast';
+
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { adavuById } from '../data/adavus';
+import type { ComboStep } from '../lib/store';
 import './ComboPlayer.css';
 
-export interface PlayableCombo {
+interface PlayableCombo {
   id?: string;
   name: string;
   bpm: number;
-  kalam: Kalam;
+  kalam: number;
   loops: number;
   steps: ComboStep[];
 }
 
-interface Pos {
-  loop: number;
-  step: number;
-  rep: number;
-  idx: number;
-  countIn: number;
+interface Clip {
+  name: string;
+  url: string;
+  reps: number;
 }
-const IDLE: Pos = { loop: 0, step: 0, rep: 0, idx: -1, countIn: 0 };
-type Status = 'idle' | 'countin' | 'playing' | 'paused' | 'done';
 
-export default function ComboPlayer({ combo, onClose }: { combo: PlayableCombo; onClose: () => void }) {
-  const toast = useToast();
-  const steps = useMemo(() => combo.steps.map((s) => ({ ...s, adavu: adavuById(s.adavuId)! })).filter((s) => s.adavu), [combo.steps]);
-  const [bpm, setBpm] = useState(combo.bpm);
-  const [prefs, setPrefs] = useSoundPrefs();
-  const [status, setStatus] = useState<Status>('idle');
-  const [pos, setPos] = useState<Pos>(IDLE);
-  const [tick, setTick] = useState(0);
-  const [elapsed, setElapsed] = useState(0);
-  const [result, setResult] = useState<{ completed: boolean; loops: number; seconds: number } | null>(null);
-  const activeMs = useRef(0);
-  const resumedAt = useRef<number | null>(null);
-  const posRef = useRef<Pos>(IDLE);
-  const statusRef = useRef<Status>('idle');
-  useEffect(() => {
-    statusRef.current = status;
-  }, [status]);
-  const sub = KALAM_SUBDIVISION[combo.kalam];
+type PlayerStatus = 'idle' | 'preparing' | 'ready' | 'playing' | 'paused' | 'done' | 'error';
 
-  const perLoop = steps.reduce((a, s) => a + s.adavu.bols.length * s.reps, 0);
-  const total = perLoop * combo.loops;
-  const level: Level = levels[Math.max(0, ...steps.map((s) => levels.indexOf(s.adavu.level)))];
+function audioContextConstructor() {
+  return window.AudioContext ||
+    (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+}
 
-  useEffect(() => {
-    engine.bpm = bpm;
-  }, [bpm]);
+function encodeWav(buffer: AudioBuffer): Blob {
+  const channels = buffer.numberOfChannels;
+  const sampleRate = buffer.sampleRate;
+  const frames = buffer.length;
+  const bytesPerSample = 2;
+  const dataSize = frames * channels * bytesPerSample;
+  const output = new ArrayBuffer(44 + dataSize);
+  const view = new DataView(output);
 
-  useEffect(() => {
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = '';
-      engine.stop();
-    };
-  }, []);
-
-  useEffect(() => {
-    if (status !== 'playing' && status !== 'countin') return;
-    const t = setInterval(() => {
-      const live = resumedAt.current ? performance.now() - resumedAt.current : 0;
-      setElapsed((activeMs.current + live) / 1000);
-    }, 250);
-    return () => clearInterval(t);
-  }, [status]);
-
-  const freeze = () => {
-    if (resumedAt.current) activeMs.current += performance.now() - resumedAt.current;
-    resumedAt.current = null;
-    return activeMs.current / 1000;
+  const writeText = (offset: number, value: string) => {
+    for (let i = 0; i < value.length; i++) {
+      view.setUint8(offset + i, value.charCodeAt(i));
+    }
   };
 
-  const finish = useCallback(
-    (completed: boolean) => {
-      const seconds = freeze();
-      engine.stop();
-      const p = posRef.current;
-      const loopsDone = completed ? combo.loops : p.loop;
-      setStatus('done');
-      setPos(IDLE);
-      if (completed || seconds >= 15) {
-        logSession({
-          kind: 'combination',
-          refId: combo.id ?? 'draft',
-          title: combo.name.trim() || 'Untitled combination',
-          level,
-          bpm,
-          kalam: combo.kalam,
-          reps: loopsDone,
-          targetReps: combo.loops,
-          durationSec: Math.max(1, Math.round(seconds)),
-          completed,
-        });
-      } else {
-        toast('Sessions shorter than 15 seconds are not logged.', 'info');
-      }
-      if (completed) engine.chime();
-      setResult({ completed, loops: loopsDone, seconds });
-    },
-    [bpm, combo, level, toast],
+  writeText(0, 'RIFF');
+  view.setUint32(4, 36 + dataSize, true);
+  writeText(8, 'WAVE');
+  writeText(12, 'fmt ');
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, channels, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * channels * bytesPerSample, true);
+  view.setUint16(32, channels * bytesPerSample, true);
+  view.setUint16(34, 16, true);
+  writeText(36, 'data');
+  view.setUint32(40, dataSize, true);
+
+  const channelData = Array.from(
+    { length: channels },
+    (_, channel) => buffer.getChannelData(channel),
   );
 
-  const source = useCallback(() => {
-    const lead = (prefs.countIn ? 4 : 0) * sub;
-    let c = -lead;
-    let loop = 0;
-    let step = 0;
-    let rep = 0;
-    let idx = 0;
-    return (): RhythmEvent<Pos> | null => {
-      if (c < 0) {
-        const n = lead + c;
-        c++;
-        const beat = Math.floor(n / sub) + 1;
-        return {
-          bol: String(beat),
-          accent: n % sub === 0 ? 1 : 0,
-          sound: n % sub === 0 ? (n === 0 ? 'clickHi' : 'click') : 'rest',
-          meta: { loop: 0, step: 0, rep: 0, idx: -1, countIn: n % sub === 0 ? beat : -1 },
-        };
-      }
-      if (loop >= combo.loops || steps.length === 0) return null;
-      const s = steps[step];
-      const ev: RhythmEvent<Pos> = {
-        bol: s.adavu.bols[idx],
-        accent: idx === 0 ? 2 : idx % sub === 0 ? 1 : 0,
-        meta: { loop, step, rep, idx, countIn: 0 },
+  let offset = 44;
+
+  for (let frame = 0; frame < frames; frame++) {
+    for (let channel = 0; channel < channels; channel++) {
+      const sample = Math.max(-1, Math.min(1, channelData[channel][frame]));
+      view.setInt16(
+        offset,
+        sample < 0 ? sample * 0x8000 : sample * 0x7fff,
+        true,
+      );
+      offset += 2;
+    }
+  }
+
+  return new Blob([output], { type: 'audio/wav' });
+}
+
+function formatTime(seconds: number) {
+  if (!Number.isFinite(seconds)) return '0:00';
+  const mins = Math.floor(seconds / 60);
+  const secs = Math.floor(seconds % 60);
+  return `${mins}:${String(secs).padStart(2, '0')}`;
+}
+
+export default function ComboPlayer({
+  combo,
+  onClose,
+}: {
+  combo: PlayableCombo;
+  onClose: () => void;
+}) {
+  const clips = useMemo<Clip[]>(() => {
+    return combo.steps.map((step) => {
+      const adavu = adavuById(step.adavuId);
+      return {
+        name: adavu?.name ?? step.adavuId,
+        url: adavu?.audioUrl ?? '',
+        reps: Math.max(1, step.reps || 1),
       };
-      idx++;
-      if (idx >= s.adavu.bols.length) {
-        idx = 0;
-        rep++;
-        if (rep >= s.reps) {
-          rep = 0;
-          step++;
-          if (step >= steps.length) {
-            step = 0;
-            loop++;
-          }
-        }
+    });
+  }, [combo.steps]);
+
+  const [status, setStatus] = useState<PlayerStatus>('idle');
+  const [error, setError] = useState('');
+  const [duration, setDuration] = useState(0);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [currentClip, setCurrentClip] = useState('');
+  const [downloadUrl, setDownloadUrl] = useState('');
+
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const downloadUrlRef = useRef('');
+  const mountedRef = useRef(true);
+
+  const totalRepetitions = clips.reduce(
+    (sum, clip) => sum + clip.reps,
+    0,
+  ) * Math.max(1, combo.loops || 1);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    document.body.style.overflow = 'hidden';
+
+    return () => {
+      mountedRef.current = false;
+      document.body.style.overflow = '';
+
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current.src = '';
       }
-      return ev;
-    };
-  }, [combo.loops, prefs.countIn, steps, sub]);
 
-  const start = () => {
-    if (!steps.length) return;
-    activeMs.current = 0;
-    resumedAt.current = performance.now();
-    setElapsed(0);
-    setResult(null);
-    engine.bpm = bpm;
-    engine.kalam = combo.kalam;
-    setStatus(prefs.countIn ? 'countin' : 'playing');
-    engine.start(
-      source(),
-      (ev) => {
-        const m = ev.meta as Pos;
-        if (m.idx < 0) {
-          if (m.countIn > 0) {
-            setPos({ ...IDLE, countIn: m.countIn });
-            setTick((t) => t + 1);
-          }
-          return;
-        }
-        if (statusRef.current === 'countin') setStatus('playing');
-        posRef.current = m;
-        setPos(m);
-        setTick((t) => t + 1);
-      },
-      () => finish(true),
-    );
-  };
-  const pause = () => {
-    engine.pause();
-    freeze();
-    setStatus('paused');
-  };
-  const resume = () => {
-    resumedAt.current = performance.now();
-    engine.resume();
-    setStatus(pos.idx < 0 ? 'countin' : 'playing');
-  };
-  const restart = () => {
-    engine.stop();
-    posRef.current = IDLE;
-    setPos(IDLE);
-    setStatus('idle');
-    setElapsed(0);
-    activeMs.current = 0;
-  };
-  const toggle = () => {
-    if (status === 'idle' || status === 'done') start();
-    else if (status === 'paused') resume();
-    else pause();
-  };
-  const toggleRef = useRef(toggle);
-  useEffect(() => {
-    toggleRef.current = toggle;
-  });
-  const close = () => {
-    engine.stop();
-    onClose();
-  };
-  const closeRef = useRef(close);
-  useEffect(() => {
-    closeRef.current = close;
-  });
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const tag = (e.target as HTMLElement).tagName;
-      if (tag === 'INPUT' || tag === 'SELECT') return;
-      if (e.code === 'Space') {
-        e.preventDefault();
-        toggleRef.current();
-      } else if (e.key === 'Escape') closeRef.current();
-      else if (e.key === 'ArrowUp') setBpm((b) => clampTempo(b + 1));
-      else if (e.key === 'ArrowDown') setBpm((b) => clampTempo(b - 1));
+      if (downloadUrlRef.current) {
+        URL.revokeObjectURL(downloadUrlRef.current);
+      }
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const cur = steps[pos.step];
-  const next = (() => {
-    if (pos.idx < 0) return steps[0];
-    if (pos.step + 1 < steps.length) return steps[pos.step + 1];
-    return pos.loop + 1 < combo.loops ? steps[0] : null;
-  })();
-  const doneInLoop = steps.slice(0, pos.step).reduce((a, s) => a + s.adavu.bols.length * s.reps, 0) + (cur ? pos.rep * cur.adavu.bols.length : 0) + pos.idx + 1;
-  const doneEvents = pos.idx < 0 ? 0 : pos.loop * perLoop + doneInLoop;
-  const stepProgress = cur && pos.idx >= 0 ? (pos.rep * cur.adavu.bols.length + pos.idx + 1) / (cur.adavu.bols.length * cur.reps) : 0;
-  const beat = pos.idx >= 0 ? Math.floor(pos.idx / sub) % 8 : -1;
-  const isCount = status === 'countin' || (status === 'paused' && pos.idx < 0);
-  const showBols = (cur ?? steps[0])?.adavu.bols ?? [];
+  const prepareAudio = async () => {
+    if (!clips.length) {
+      setError('Your combination has no Adavu steps.');
+      setStatus('error');
+      return;
+    }
+
+    const missing = clips.filter((clip) => !clip.url);
+
+    if (missing.length) {
+      setError(
+        `Audio recording unavailable for: ${missing.map((clip) => clip.name).join(', ')}. Remove these steps or add their recordings first.`,
+      );
+      setStatus('error');
+      return;
+    }
+
+    const AudioContextClass = audioContextConstructor();
+
+    if (!AudioContextClass) {
+      setError('Your browser does not support audio processing.');
+      setStatus('error');
+      return;
+    }
+
+    setStatus('preparing');
+    setError('');
+
+    try {
+      const context = new AudioContextClass();
+
+      try {
+        const decoded = await Promise.all(
+          clips.map(async (clip) => {
+            const response = await fetch(clip.url);
+
+            if (!response.ok) {
+              throw new Error(`Could not load ${clip.name}. Check its audio file.`);
+            }
+
+            const data = await response.arrayBuffer();
+            return context.decodeAudioData(data);
+          }),
+        );
+
+        const sequence: AudioBuffer[] = [];
+
+        for (let loop = 0; loop < Math.max(1, combo.loops || 1); loop++) {
+          for (let index = 0; index < clips.length; index++) {
+            const clip = clips[index];
+
+            for (let rep = 0; rep < clip.reps; rep++) {
+              sequence.push(decoded[index]);
+            }
+          }
+        }
+
+        const sampleRate = decoded[0].sampleRate;
+        const channels = Math.max(...decoded.map((item) => item.numberOfChannels));
+
+        const totalFrames = sequence.reduce(
+          (sum, item) =>
+            sum + Math.ceil(item.duration * sampleRate),
+          0,
+        );
+
+        const offline = new OfflineAudioContext(
+          channels,
+          totalFrames,
+          sampleRate,
+        );
+
+        let startAt = 0;
+
+        for (const item of sequence) {
+          const source = offline.createBufferSource();
+          const buffer = offline.createBuffer(
+            channels,
+            item.length,
+            item.sampleRate,
+          );
+
+          for (let channel = 0; channel < channels; channel++) {
+            const sourceChannel = Math.min(
+              channel,
+              item.numberOfChannels - 1,
+            );
+            buffer.copyToChannel(
+              item.getChannelData(sourceChannel),
+              channel,
+            );
+          }
+
+          source.buffer = buffer;
+          source.connect(offline.destination);
+          source.start(startAt);
+
+          startAt += item.duration;
+        }
+
+        const combined = await offline.startRendering();
+        const wav = encodeWav(combined);
+        const url = URL.createObjectURL(wav);
+
+        if (!mountedRef.current) {
+          URL.revokeObjectURL(url);
+          return;
+        }
+
+        if (downloadUrlRef.current) {
+          URL.revokeObjectURL(downloadUrlRef.current);
+        }
+
+        downloadUrlRef.current = url;
+        setDownloadUrl(url);
+        setDuration(combined.duration);
+        setCurrentTime(0);
+        setCurrentClip(clips[0]?.name ?? '');
+        setStatus('ready');
+
+        if (audioRef.current) {
+          audioRef.current.src = url;
+          audioRef.current.load();
+        }
+      } finally {
+        await context.close();
+      }
+    } catch (err) {
+      console.error('Combination audio preparation failed:', err);
+
+      if (mountedRef.current) {
+        setError(
+          err instanceof Error
+            ? err.message
+            : 'Unable to prepare the combination audio.',
+        );
+        setStatus('error');
+      }
+    }
+  };
+
+  const playAudio = async () => {
+    const audio = audioRef.current;
+    if (!audio || !downloadUrl) return;
+
+    try {
+      await audio.play();
+      setStatus('playing');
+    } catch (err) {
+      console.error('Audio playback failed:', err);
+      setError('Playback could not start. Please press Play again.');
+      setStatus('error');
+    }
+  };
+
+  const pauseAudio = () => {
+    audioRef.current?.pause();
+    setStatus('paused');
+  };
+
+  const restartAudio = async () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    audio.currentTime = 0;
+    setCurrentTime(0);
+    await playAudio();
+  };
+
+  const stopAudio = () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    audio.pause();
+    audio.currentTime = 0;
+    setCurrentTime(0);
+    setStatus('ready');
+  };
+
+  const handleTimeUpdate = () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    setCurrentTime(audio.currentTime);
+
+    if (!audio.duration || !clips.length) return;
+
+    const loopCount = Math.max(1, combo.loops || 1);
+    let elapsed = audio.currentTime;
+    let activeName = clips[0].name;
+
+    for (let loop = 0; loop < loopCount; loop++) {
+      for (const clip of clips) {
+        const audioIndex = clips.indexOf(clip);
+        const clipDuration = audioDurationRef.current[audioIndex] ?? 0;
+        const totalClipDuration = clipDuration * clip.reps;
+
+        if (elapsed < totalClipDuration) {
+          activeName = clip.name;
+          setCurrentClip(activeName);
+          return;
+        }
+
+        elapsed -= totalClipDuration;
+      }
+    }
+
+    setCurrentClip(activeName);
+  };
+
+  const audioDurationRef = useRef<number[]>([]);
+
+  useEffect(() => {
+    if (!downloadUrl) return;
+
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    const updateDurations = async () => {
+      try {
+        const AudioContextClass = audioContextConstructor();
+        if (!AudioContextClass) return;
+
+        const context = new AudioContextClass();
+
+        try {
+          const values = await Promise.all(
+            clips.map(async (clip) => {
+              const response = await fetch(clip.url);
+              const data = await response.arrayBuffer();
+              const buffer = await context.decodeAudioData(data);
+              return buffer.duration;
+            }),
+          );
+
+          audioDurationRef.current = values;
+        } finally {
+          await context.close();
+        }
+      } catch (err) {
+        console.warn('Could not calculate individual clip durations:', err);
+      }
+    };
+
+    void updateDurations();
+  }, [downloadUrl, clips]);
+
+  const handleEnded = () => {
+    setCurrentTime(duration);
+    setStatus('done');
+  };
 
   return (
-    <div className="player" role="dialog" aria-modal="true" aria-label={`Practising ${combo.name || 'combination'}`}>
-      <header className="pl-top">
-        <div>
-          <p className="pl-kicker">Combination practice</p>
-          <h1>{combo.name.trim() || 'Untitled combination'}</h1>
-        </div>
-        <button className="pl-close" onClick={close} aria-label="Close player">
-          <IconClose />
+    <div className="combo-player-backdrop" onClick={onClose}>
+      <section
+        className="combo-player"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Combination practice player"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <button
+          className="combo-player-close"
+          type="button"
+          onClick={onClose}
+          aria-label="Close player"
+        >
+          ×
         </button>
-      </header>
 
-      <ol className="pl-timeline" aria-label="Steps">
-        {steps.map((s, i) => {
-          const state = pos.idx < 0 ? '' : i < pos.step ? 'done' : i === pos.step ? 'now' : '';
-          return (
-            <li key={s.uid} className={state}>
-              <span className="pl-tl-fill" style={{ width: state === 'done' ? '100%' : state === 'now' ? `${stepProgress * 100}%` : '0%' }} />
-              <span className="pl-tl-n">{i + 1}</span>
-              <span className="pl-tl-name">{s.adavu.name}</span>
-              <span className="pl-tl-reps">×{s.reps}</span>
-            </li>
-          );
-        })}
-      </ol>
+        <div className="combo-player-heading">
+          <span className="combo-player-eyebrow">NATYAM · PRACTICE MODE</span>
+          <h2>{combo.name || 'Your Combination'}</h2>
+          <p>Your selected Adavus, played in sequence.</p>
+        </div>
 
-      <div className="pl-main">
-        <div className="pl-counters">
-          <div className="pl-counter">
-            <span>Step</span>
-            <strong>
-              {pos.idx < 0 ? 1 : pos.step + 1}
-              <small>/{steps.length}</small>
-            </strong>
-            <em>{(cur ?? steps[0])?.adavu.name}</em>
+        <div className="combo-player-summary">
+          <div>
+            <strong>{clips.length}</strong>
+            <span>Adavu steps</span>
           </div>
-          <div className="pl-counter">
-            <span>Repetition</span>
-            <strong>
-              {pos.idx < 0 ? 1 : pos.rep + 1}
-              <small>/{(cur ?? steps[0])?.reps}</small>
-            </strong>
-            <em>of this step</em>
+          <div>
+            <strong>{totalRepetitions}</strong>
+            <span>Total repetitions</span>
           </div>
-          <div className="pl-counter">
-            <span>Loop</span>
-            <strong>
-              {pos.idx < 0 ? 1 : pos.loop + 1}
-              <small>/{combo.loops}</small>
-            </strong>
-            <em>whole sequence</em>
+          <div>
+            <strong>{combo.loops || 1}×</strong>
+            <span>Sequence loops</span>
           </div>
         </div>
 
-        <Mandala
-          bols={showBols}
-          active={pos.idx}
-          tick={tick}
-          playing={status === 'playing'}
-          perBeat={sub}
-          progress={total ? doneEvents / total : 0}
-          centerTop={isCount ? 'Get ready' : cur && pos.idx >= 0 ? cur.adavu.name : 'Press play'}
-          centerMain={isCount ? String(pos.countIn || '') : pos.idx >= 0 && cur ? (cur.adavu.bols[pos.idx] === '-' ? '·' : cur.adavu.bols[pos.idx]) : (showBols[0] ?? '')}
-          centerSub={beat >= 0 ? `${beat + 1}: ${adiTalaKriya[beat]}` : `${bpm} BPM`}
-          className="pl-mandala"
+        <div className="combo-player-track">
+          <span className="combo-player-label">NOW PLAYING</span>
+          <h3>{currentClip || 'Ready when you are'}</h3>
+
+          <div className="combo-player-progress">
+            <div
+              className="combo-player-progress-fill"
+              style={{
+                width: `${duration ? (currentTime / duration) * 100 : 0}%`,
+              }}
+            />
+          </div>
+
+          <div className="combo-player-time">
+            <span>{formatTime(currentTime)}</span>
+            <span>{formatTime(duration)}</span>
+          </div>
+        </div>
+
+        <audio
+          ref={audioRef}
+          onTimeUpdate={handleTimeUpdate}
+          onEnded={handleEnded}
+          preload="auto"
         />
 
-        <div className="pl-side">
-          <div className="pl-next">
-            <span>Up next</span>
-            <strong>{next ? `${next.adavu.name} ×${next.reps}` : 'Final step'}</strong>
+        {error && (
+          <div className="combo-player-error" role="alert">
+            {error}
           </div>
-          <div className="pl-tempo">
-            <span>Tempo</span>
-            <div>
-              <button onClick={() => setBpm((b) => clampTempo(b - 2))} disabled={bpm <= 60} aria-label="Slower">
-                <IconMinus />
-              </button>
-              <strong>{bpm}</strong>
-              <button onClick={() => setBpm((b) => clampTempo(b + 2))} disabled={bpm >= 120} aria-label="Faster">
-                <IconPlus />
-              </button>
-            </div>
-            <small>BPM, {kalamInfo[combo.kalam - 1].name.toLowerCase()}</small>
-          </div>
-          <SoundControls prefs={prefs} set={setPrefs} />
-        </div>
-      </div>
+        )}
 
-      <footer className="pl-bottom">
-        <div className="pl-progress" aria-hidden>
-          <span style={{ width: `${total ? (doneEvents / total) * 100 : 0}%` }} />
-        </div>
-        <div className="transport">
-          <button className="tp-side" onClick={restart} disabled={status === 'idle'}>
-            <IconReset />
-            <span>Restart</span>
-          </button>
-          <button className={`tp-main ${status === 'playing' || status === 'countin' ? 'is-on' : ''}`} onClick={toggle} aria-label={status === 'playing' || status === 'countin' ? 'Pause' : 'Play'}>
-            {status === 'playing' || status === 'countin' ? <IconPause /> : <IconPlay />}
-          </button>
-          <button className="tp-side" onClick={() => finish(false)} disabled={status === 'idle' || status === 'done'}>
-            <IconStop />
-            <span>End</span>
-          </button>
-        </div>
-        <p className="pl-meta">
-          <strong>{formatClock(elapsed)}</strong> elapsed, {Math.round(doneEvents)} of {total} counts
-        </p>
-      </footer>
+        <div className="combo-player-controls">
+          {status === 'idle' || status === 'preparing' || status === 'error' ? (
+            <button
+              className="combo-player-primary"
+              type="button"
+              onClick={prepareAudio}
+              disabled={status === 'preparing'}
+            >
+              {status === 'preparing' ? 'Preparing audio…' : 'Prepare combination'}
+            </button>
+          ) : (
+            <>
+              <button
+                className="combo-player-secondary"
+                type="button"
+                onClick={restartAudio}
+              >
+                ↺ Restart
+              </button>
 
-      {result && (
-        <div className="pl-result" role="status">
-          {result.completed && <PetalShower />}
-          <div className="pl-result-card">
-            <div className={`summary-seal ${result.completed ? 'ok' : ''}`}>
-              <IconCheck />
-            </div>
-            <h2>{result.completed ? 'Combination complete' : 'Practice ended'}</h2>
-            <p>
-              {result.completed
-                ? `All ${combo.loops} ${combo.loops === 1 ? 'loop' : 'loops'} of ${steps.length} steps in ${formatDuration(result.seconds)}. Logged to your history.`
-                : `${result.loops} of ${combo.loops} loops in ${formatDuration(result.seconds)}.${result.seconds >= 15 ? ' Logged to your history.' : ''}`}
-            </p>
-            <div className="summary-actions">
-              <button className="btn btn-gold" onClick={start}>
-                <IconReset /> Practise again
+              {status === 'playing' ? (
+                <button
+                  className="combo-player-primary"
+                  type="button"
+                  onClick={pauseAudio}
+                >
+                  Ⅱ Pause
+                </button>
+              ) : (
+                <button
+                  className="combo-player-primary"
+                  type="button"
+                  onClick={playAudio}
+                >
+                  ▶ {status === 'done' ? 'Play again' : 'Play'}
+                </button>
+              )}
+
+              <button
+                className="combo-player-secondary"
+                type="button"
+                onClick={stopAudio}
+              >
+                ■ End
               </button>
-              <button className="btn btn-quiet pl-back" onClick={close}>
-                Back to builder
-              </button>
-            </div>
-          </div>
+            </>
+          )}
         </div>
-      )}
+
+        <div className="combo-player-download">
+          <a
+            className={`combo-player-download-link ${downloadUrl ? '' : 'is-disabled'}`}
+            href={downloadUrl || undefined}
+            download={`${(combo.name || 'natyam-combination')
+              .trim()
+              .replace(/[^a-z0-9]+/gi, '-')
+              .toLowerCase()}.wav`}
+            aria-disabled={!downloadUrl}
+            onClick={(event) => {
+              if (!downloadUrl) event.preventDefault();
+            }}
+          >
+            ↓ Download combined audio (WAV)
+          </a>
+        </div>
+
+        <div className="combo-player-footer">
+          Original recordings are played at their original speed and pitch.
+        </div>
+      </section>
     </div>
   );
 }
